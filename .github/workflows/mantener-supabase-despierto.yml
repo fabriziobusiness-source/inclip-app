@@ -1,0 +1,61 @@
+# ═══════════════════════════════════════════════════════════════════════════
+#  Mantener Supabase despierto
+#
+#  El plan gratuito de Supabase pausa el proyecto tras 7 días sin actividad.
+#  Pausado, el DNS del proyecto desaparece: la app no carga y el login falla
+#  con "No hay conexión". Ya pasó una vez, en septiembre de 2026, y la app
+#  estuvo días caída sin que nadie lo notara.
+#
+#  Este workflow hace una consulta real a la base cada 12 horas, lo que
+#  reinicia el contador de 7 días. De paso sirve de alarma: si la consulta
+#  falla, el job falla y GitHub te manda un correo.
+#
+#  ⚠️ BORRA ESTE ARCHIVO al pasar a Supabase Pro: ahí el proyecto no se
+#  pausa y esto sobra.
+#
+#  ⚠️ GitHub desactiva los workflows programados en repos sin commits durante
+#  60 días. Si el repo se queda quieto dos meses, el ping deja de correr y el
+#  proyecto se vuelve a pausar a la semana. GitHub avisa por correo antes de
+#  desactivarlo; si llega ese aviso, reactívalo en la pestaña Actions.
+# ═══════════════════════════════════════════════════════════════════════════
+
+name: Mantener Supabase despierto
+
+on:
+  schedule:
+    # Cada 12 horas (00:00 y 12:00 UTC). GitHub puede retrasar los jobs
+    # programados cuando tiene carga, así que conviene margen: con 7 días de
+    # tolerancia, esto da 14 oportunidades antes de una pausa.
+    - cron: '0 */12 * * *'
+  # Botón "Run workflow" en la pestaña Actions, para probarlo a mano.
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Consultar la base
+        env:
+          # Ambos valores son públicos por diseño: la URL y la clave publicable
+          # ya viajan dentro del JavaScript de inclip-app.netlify.app, y Supabase
+          # indica que la clave publicable puede compartirse. Lo que protege los
+          # datos es el RLS, no el secreto de esta clave.
+          # Si alguna vez rotas la clave, cámbiala aquí y en Netlify a la vez.
+          SUPABASE_URL: https://ghbisllmzffbrmzrkeeb.supabase.co
+          SUPABASE_KEY: sb_publishable_PR0BWWNlefJptbRN4sbxBA_nA5_gJkC
+        run: |
+          # Una consulta a una tabla real, no un ping al gateway: lo que cuenta
+          # como actividad es que Postgres ejecute algo. Para un anónimo el RLS
+          # devuelve una lista vacía con 200, y eso basta.
+          codigo=$(curl -s -o respuesta.txt -w "%{http_code}" --max-time 30 \
+            -H "apikey: $SUPABASE_KEY" \
+            "$SUPABASE_URL/rest/v1/app_config?select=id&limit=1")
+
+          echo "HTTP $codigo"
+          echo "Respuesta: $(cat respuesta.txt)"
+
+          if [ "$codigo" != "200" ]; then
+            echo "::error::Supabase respondió $codigo. Puede estar pausado o caído: revisa el panel."
+            exit 1
+          fi
