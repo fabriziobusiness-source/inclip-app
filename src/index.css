@@ -197,6 +197,110 @@ select.field {
 }
 .dot-live { animation: pulse-dot 2s ease-in-out infinite; }
 
+/* ── Formulario de una pregunta a la vez (/unete) ────────────
+   La pregunta que llega entra desde abajo y su título sube palabra
+   por palabra; hacia atrás, al revés. La salida la hace el
+   componente con la Web Animations API. Todo anima de invisible a
+   visible con `both`: si la animación no corre, el contenido queda
+   visible igual. */
+@keyframes unete-entra-adelante {
+  from { opacity: 0; transform: translateY(36px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes unete-entra-atras {
+  from { opacity: 0; transform: translateY(-36px); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes unete-palabra {
+  from { opacity: 0; transform: translateY(0.5em); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes unete-aparece {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: none; }
+}
+
+.unete-pregunta[data-dir='adelante'] { animation: unete-entra-adelante 0.5s var(--salida) both; }
+.unete-pregunta[data-dir='atras']    { animation: unete-entra-atras 0.5s var(--salida) both; }
+
+.unete-titulo { font-weight: 900; letter-spacing: -0.035em; }
+/* El título recibe el foco por código al llegar cada pregunta, para que el
+   lector de pantalla empiece ahí. Es un punto de partida, no un control:
+   sin anillo. */
+.unete-titulo[tabindex='-1']:focus,
+.unete-titulo[tabindex='-1']:focus-visible { outline: none; }
+.unete-palabra {
+  display: inline-block;
+  animation: unete-palabra 0.6s var(--salida) both;
+  animation-delay: calc(var(--i, 0) * 38ms + var(--base, 60ms));
+}
+
+/* Las opciones llegan en cascada, justo detrás del título. */
+.unete-opcion {
+  animation: unete-aparece 0.45s var(--salida) both;
+  animation-delay: calc(var(--i, 0) * 40ms + 200ms);
+}
+.unete-aparece { animation: unete-aparece 0.45s var(--salida) 0.15s both; }
+
+.unete-seccion {
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--flame);
+}
+
+/* Campos más grandes que los del panel, y nunca por debajo de 16px:
+   con menos, el iPhone hace zoom al enfocar. */
+.unete-campo { font-size: 1.125rem; padding: 0.95rem 1.05rem; }
+
+.unete-eleccion:active { transform: scale(0.99); }
+
+.unete-archivo:focus-within { outline: 2px solid var(--flame); outline-offset: 2px; }
+
+.unete-progreso { height: 2px; background: rgba(247, 245, 243, 0.1); overflow: hidden; }
+.unete-progreso > span {
+  display: block;
+  height: 100%;
+  background: var(--flame);
+  transition: width 0.6s var(--salida);
+}
+
+/* Los eslabones del logo llegan de lados opuestos y se encajan: la
+   misma idea de la landing, aquí para decir "ya estás adentro". */
+@keyframes unete-eslabon-a {
+  from { opacity: 0; transform: translateX(-75%); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes unete-eslabon-b {
+  from { opacity: 0; transform: translateX(75%); }
+  to   { opacity: 1; transform: none; }
+}
+@keyframes unete-latido {
+  0%, 100% { transform: scale(1); }
+  50%      { transform: scale(1.08); }
+}
+.unete-logo { transform-origin: left center; animation: unete-latido 0.34s var(--salida) 0.78s both; }
+.unete-logo .eslabon-a,
+.unete-logo .eslabon-b { transform-box: fill-box; }
+.unete-logo .eslabon-a { animation: unete-eslabon-a 0.8s cubic-bezier(0.65, 0, 0.35, 1) both; }
+.unete-logo .eslabon-b { animation: unete-eslabon-b 0.8s cubic-bezier(0.65, 0, 0.35, 1) both; }
+
+/* Mientras se crea la cuenta, los eslabones se separan y se vuelven a
+   unir. Es el único bucle de esta pantalla y dura lo que dura la espera. */
+@keyframes unete-trabajando-a {
+  0%, 100% { transform: none; }
+  50%      { transform: translateX(-14%); }
+}
+@keyframes unete-trabajando-b {
+  0%, 100% { transform: none; }
+  50%      { transform: translateX(14%); }
+}
+.unete-trabajando .eslabon-a,
+.unete-trabajando .eslabon-b { transform-box: fill-box; }
+.unete-trabajando .eslabon-a { animation: unete-trabajando-a 1.1s ease-in-out infinite; }
+.unete-trabajando .eslabon-b { animation: unete-trabajando-b 1.1s ease-in-out infinite; }
+
 /* ── Scrollbar ───────────────────────────────────────────── */
 * { scrollbar-width: thin; scrollbar-color: #2E2A27 transparent; }
 *::-webkit-scrollbar { width: 10px; height: 10px; }

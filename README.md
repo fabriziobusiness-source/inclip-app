@@ -121,8 +121,11 @@ calificaciones.
 
 ```
 https://inclip-app.netlify.app/registro?tipo=cliente    → emprendedor
-https://inclip-app.netlify.app/registro?tipo=editor     → editor
+https://inclip-app.netlify.app/unete?utm_source=landing  → editor (formulario de campaña)
 ```
+
+Desde el 27 de septiembre de 2026 el lado editores de la landing entra por `/unete`, que crea la
+cuenta con el perfil completo. `/registro?tipo=editor` sigue funcionando para links viejos.
 
 La app lee `?tipo=` y preselecciona el rol. Si alguien llega con `?tipo=editor`, no se le
 vuelve a preguntar si edita o publica: ya lo dijo con el clic. Si el parámetro falta o es
@@ -136,6 +139,33 @@ Si lo pasas a `false`, sus CTAs vuelven a abrir WhatsApp. La base también acept
 histórico `?tipo=clipero`.
 
 ---
+
+## Formulario de campaña para editores (`/unete`)
+
+`https://inclip-app.netlify.app/unete` es la puerta de la campaña de captación de editores en
+Bolivia. Una pregunta por pantalla; al terminar crea la cuenta con el perfil completo y la deja
+en **Por aprobar** (Admin → Editores).
+
+- **Preguntas:** todas viven en `src/pages/unete/preguntas.js`. Cambiar una etiqueta ahí la
+  cambia en el formulario y en el panel de admin. Los `valor` de las opciones no se renombran:
+  son lo que queda guardado en la base.
+- **Contraseña:** la elige la persona en la última pregunta (8 caracteres, una mayúscula y un
+  carácter especial). No hay contraseñas genéricas.
+- **Correo que ya tiene cuenta:** el formulario pide la contraseña de esa cuenta y envía la
+  solicitud con ella.
+- **Borrador:** las respuestas se guardan en el navegador mientras avanza. La contraseña y la
+  foto no.
+- **Campañas:** los `utm_source`, `utm_campaign` y demás del link quedan guardados con la
+  solicitud. Usa un link distinto por anuncio, por ejemplo
+  `/unete?utm_source=facebook&utm_campaign=editores-sep`.
+- **Comunidad de WhatsApp:** el link de invitación vive en `GRUPO_EDITORES.URL` de
+  `src/config.js`. Si es `null`, el botón no aparece y el formulario termina en el panel.
+- **Prueba de edición:** quien responde que le interesa ve al final la carpeta con el material
+  y un botón para mandarte la prueba por WhatsApp. Los dos links viven en `PRUEBA_EDICION`
+  de `src/config.js`. La carpeta de Drive tiene que estar compartida con "cualquiera con el
+  enlace".
+- **Base de datos:** necesita `supabase/migraciones/2026-09-27_solicitud_ingreso_editores.sql`.
+  Córrela en el SQL Editor **antes** de desplegar esta versión de la app.
 
 ## Ciclo de vida de un trabajo
 

@@ -13,6 +13,7 @@ import EmptyState from '../../components/ui/EmptyState';
 import Aviso from '../../components/ui/Aviso';
 import { SkeletonTarjetas } from '../../components/ui/Skeleton';
 import AvisoPerfil from '../../components/AvisoPerfil';
+import GrupoEditores from '../../components/GrupoEditores';
 
 const ORDENES = [
   { valor: 'reciente', etiqueta: 'Más recientes' },
@@ -68,6 +69,7 @@ export default function Trabajos() {
       />
 
       <AvisoPerfil className="mb-5" />
+      <GrupoEditores className="mb-5" />
 
       <Card className={`mb-5 grid gap-3 p-4 ${misModalidades.length > 1 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
         {/* Este filtro solo aparece si de verdad hay algo que filtrar: con una

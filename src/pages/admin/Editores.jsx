@@ -18,6 +18,7 @@ import { SkeletonFilas } from '../../components/ui/Skeleton';
 import Modal from '../../components/ui/Modal';
 import { Textarea, Checkbox } from '../../components/ui/Input';
 import { SelloVerificado, SelloIA, ChipModalidad } from '../../components/Distintivos';
+import SolicitudIngreso from '../../components/SolicitudIngreso';
 
 /* Dos colas distintas que conviven en esta pantalla:
    · APROBAR deja ofertar. Es el filtro de entrada.
@@ -38,14 +39,21 @@ export default function Editores() {
   const [ocupado, setOcupado] = useState(null);
   const [verificando, setVerificando] = useState(null);
 
-  const { datos, cargando, error, recargar } = useDatos(
-    () =>
-      supabase
-        .from('editores')
-        .select('*, perfiles(nombre, foto_url, ciudad, descripcion, handle_redes, creado_en), portafolio(id)')
-        .order('creado_en', { ascending: false }),
-    []
-  );
+  const { datos, cargando, error, recargar } = useDatos(async () => {
+    const base = '*, perfiles(nombre, foto_url, ciudad, descripcion, handle_redes, creado_en), portafolio(id)';
+    const conSolicitud = await supabase
+      .from('editores')
+      .select(
+        `${base}, solicitudes_ingreso(respuestas, origen, precio_clip_esperado, precio_clip_minimo, quiere_prueba, acepta_whatsapp, creado_en)`
+      )
+      .order('creado_en', { ascending: false });
+    // Si la migración del formulario todavía no corrió, la relación no existe
+    // y esta pantalla no puede quedarse en blanco por eso.
+    if (conSolicitud.error && /solicitudes_ingreso|relationship/i.test(conSolicitud.error.message || '')) {
+      return supabase.from('editores').select(base).order('creado_en', { ascending: false });
+    }
+    return conSolicitud;
+  }, []);
 
   const lista = (datos || []).filter((c) => {
     if (!filtro) return true;
@@ -178,6 +186,8 @@ export default function Editores() {
                         Portafolio externo · {dominioDe(c.link_portafolio)}
                       </a>
                     )}
+
+                    <SolicitudIngreso solicitud={c.solicitudes_ingreso} />
 
                     {/* Solicitud de verificación pendiente: el WhatsApp es lo
                         único que necesitas para arrancar la llamada. */}

@@ -8,6 +8,7 @@ import Registro from './pages/auth/Registro';
 import Login from './pages/auth/Login';
 import Bienvenida from './pages/auth/Bienvenida';
 import NuevaClave from './pages/auth/NuevaClave';
+import Unete from './pages/unete/Unete';
 
 import ClienteTrabajos from './pages/cliente/Trabajos';
 import ClientePublicar from './pages/cliente/Publicar';
@@ -138,6 +139,10 @@ export default function App() {
           <Route path="/entrar" element={<SoloInvitados><Login /></SoloInvitados>} />
           <Route path="/bienvenida" element={<PasoBienvenida />} />
           <Route path="/nueva-clave" element={<NuevaClave />} />
+
+          {/* Formulario de campaña para editores. Sin guardia: decide solo
+              qué mostrar según haya sesión, rol y solicitud enviada. */}
+          <Route path="/unete" element={<Unete />} />
 
           {/* ── Emprendedor ── */}
           <Route element={<Privado rolesPermitidos={['cliente']} />}>

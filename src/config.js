@@ -20,6 +20,26 @@ export const MARCA = {
   EMAIL_SOPORTE: null,
 };
 
+/* ── Comunidad oficial de editores ─────────────────────────────
+   Comunidad de WhatsApp. La ven al terminar el formulario de /unete
+   y en su panel. Si URL es null, el botón no aparece y el formulario
+   termina llevando al panel.                                     */
+export const GRUPO_EDITORES = {
+  NOMBRE: 'Editores Inclip Bolivia',
+  URL: 'https://chat.whatsapp.com/BaWhUCcxQ6QKMv448ZfpaU',
+};
+
+/* ── Prueba de edición voluntaria ──────────────────────────────
+   Solo la ve quien respondió en /unete que le interesa hacerla.
+   El link de Drive va sin "/u/1/": esa parte es de la sesión de
+   Google de quien lo copió, y a otra persona le puede fallar.
+   La carpeta tiene que estar compartida con "cualquiera con el
+   enlace".                                                       */
+export const PRUEBA_EDICION = {
+  URL_MATERIAL: 'https://drive.google.com/drive/folders/1OKN4TGmT0nlTvojCH37S3VJys6mp_3Dm',
+  MENSAJE_WHATSAPP: 'Hola Fabrizio, ya tengo lista la prueba de edición y te la quiero mostrar. Te mando el video a continuación.',
+};
+
 /* ── Moneda ────────────────────────────────────────────────────
    Bolivia, bolivianos. Está como constante y no escrito a mano en
    las pantallas para que abrir otro país sea cambiar esto y no
