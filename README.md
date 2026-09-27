@@ -120,19 +120,20 @@ calificaciones.
 ### Contrato con la landing
 
 ```
-https://app.inclip.com/registro?tipo=cliente     → emprendedor
-https://app.inclip.com/registro?tipo=clipero     → clipero
+https://inclip-app.netlify.app/registro?tipo=cliente    → emprendedor
+https://inclip-app.netlify.app/registro?tipo=editor     → editor
 ```
 
-La app lee `?tipo=` y preselecciona el rol. Si alguien llega con `?tipo=clipero`, no se le
+La app lee `?tipo=` y preselecciona el rol. Si alguien llega con `?tipo=editor`, no se le
 vuelve a preguntar si edita o publica: ya lo dijo con el clic. Si el parámetro falta o es
 inválido, la selección de rol aparece como primer paso.
 
 El valor viaja en los metadatos del usuario de Supabase, y un trigger lo convierte en el rol del
 perfil. Así el clic no se pierde entre el registro y la confirmación del correo.
 
-En la landing, `CONFIG.APP_EN_VIVO` debe pasar a `true` el día que despliegues esto. Hasta
-entonces sus CTAs abren WhatsApp.
+En la landing, `CONFIG.APP_EN_VIVO` ya está en `true` y apunta a `https://inclip-app.netlify.app`.
+Si lo pasas a `false`, sus CTAs vuelven a abrir WhatsApp. La base también acepta el valor
+histórico `?tipo=clipero`.
 
 ---
 

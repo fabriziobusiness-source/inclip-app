@@ -10,10 +10,14 @@
 
 export const MARCA = {
   NOMBRE: 'Inclip',
-  URL_LANDING: 'https://inclip.com',
+  // Sin dominio propio todavía: la landing vive en el subdominio de Netlify.
+  // Cuando compres el dominio, cámbialo aquí y en el og:url de la landing.
+  URL_LANDING: 'https://inclip.netlify.app',
   // WhatsApp operativo, formato internacional sin + ni espacios. 591 = Bolivia.
   WHATSAPP: '59176697094',
-  EMAIL_SOPORTE: 'hola@inclip.com',
+  // Sin correo de dominio todavía. El soporte va por WhatsApp. No pongas un
+  // correo que nadie lee: un mensaje sin respuesta es peor que no ofrecerlo.
+  EMAIL_SOPORTE: null,
 };
 
 /* ── Moneda ────────────────────────────────────────────────────
