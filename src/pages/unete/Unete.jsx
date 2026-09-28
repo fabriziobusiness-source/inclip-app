@@ -745,23 +745,6 @@ export default function Unete() {
           </div>
         </>
       }
-      pie={
-        <div className="flex items-center justify-between gap-3">
-          <Button variante="ghost" onClick={atras} aria-label="Pregunta anterior" className="px-4">
-            <IconoFlecha atras className="h-5 w-5" />
-            <span className="hidden sm:inline">Atrás</span>
-          </Button>
-          <div className="flex items-center gap-4">
-            <span className="hidden text-[12.5px] text-muted md:inline">
-              o presiona <kbd className="font-bold text-paper">Enter ↵</kbd>
-            </span>
-            <Button onClick={continuar} className="min-w-[9.5rem]">
-              {etiquetaBoton}
-              {!esUltima && <IconoFlecha className="h-5 w-5" />}
-            </Button>
-          </div>
-        </div>
-      }
     >
       <div
         key={p.id}
@@ -812,6 +795,24 @@ export default function Unete() {
             {error}
           </p>
         )}
+
+        {/* Los botones van debajo del campo, no fijos al pie: abajo los tapa
+            la marca de Netlify y, en el celular, el teclado. */}
+        <div className="mt-8 flex items-center justify-between gap-3">
+          <Button variante="ghost" onClick={atras} aria-label="Pregunta anterior" className="px-4">
+            <IconoFlecha atras className="h-5 w-5" />
+            <span className="hidden sm:inline">Atrás</span>
+          </Button>
+          <div className="flex items-center gap-4">
+            <span className="hidden text-[12.5px] text-muted md:inline">
+              o presiona <kbd className="font-bold text-paper">Enter ↵</kbd>
+            </span>
+            <Button onClick={continuar} className="min-w-[9.5rem]">
+              {etiquetaBoton}
+              {!esUltima && <IconoFlecha className="h-5 w-5" />}
+            </Button>
+          </div>
+        </div>
       </div>
     </Marco>
   );
