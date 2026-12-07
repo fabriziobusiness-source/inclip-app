@@ -88,6 +88,15 @@ export const IMAGENES = {
   TIPOS: ['image/jpeg', 'image/png', 'image/webp'],
 };
 
+/* ── Certificado del Método Editor IA ──────────────────────────
+   Lo descarga el propio alumno en PDF y lo adjunta en su perfil.
+   Es evidencia para la videollamada, no el distintivo: el check de
+   IA lo sigue dando el admin.                                   */
+export const CERTIFICADO = {
+  MAX_BYTES: 2 * 1024 * 1024,
+  NOMBRE_METODO: 'Método Editor IA',
+};
+
 export const TIPOS_TRABAJO = [
   { valor: 'clips', etiqueta: 'Clips cortos' },
   { valor: 'anuncios', etiqueta: 'Anuncios' },

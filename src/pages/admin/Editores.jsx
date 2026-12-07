@@ -345,6 +345,17 @@ function ModalVerificar({ editor, onCerrar, onListo }) {
           onChange={(e) => setCertificadoIa(e.target.checked)}
         />
 
+        {editor?.certificado_url && (
+          <a
+            href={editor.certificado_url}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="-mt-2 block text-[12.5px] font-medium text-flame hover:underline"
+          >
+            Abrir el certificado que adjuntó (PDF)
+          </a>
+        )}
+
         <Textarea
           etiqueta="Nota para el editor"
           rows={3}

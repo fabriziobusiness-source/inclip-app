@@ -3,9 +3,9 @@ import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { supabase, mensajeDeError } from '../../lib/supabase';
 import { useDatos } from '../../hooks/useDatos';
-import { subirImagen } from '../../lib/imagenes';
+import { subirImagen, subirCertificado } from '../../lib/imagenes';
 import { useToast } from '../../components/ui/Toast';
-import { PAIS, ESPECIALIDADES, PLATAFORMAS_PORTAFOLIO, MARCA, MODALIDADES, VERIFICACION } from '../../config';
+import { PAIS, ESPECIALIDADES, PLATAFORMAS_PORTAFOLIO, MARCA, MODALIDADES, VERIFICACION, CERTIFICADO } from '../../config';
 import { normalizarUrl, dominioDe } from '../../lib/formato';
 
 import { Encabezado } from '../../components/Layout';
@@ -40,6 +40,7 @@ export default function Perfil() {
   const [guardando, setGuardando] = useState(false);
   const [subiendo, setSubiendo] = useState(false);
   const [modalPieza, setModalPieza] = useState(false);
+  const [subiendoCert, setSubiendoCert] = useState(false);
   const [modalVerificar, setModalVerificar] = useState(false);
 
   const set = (campo) => (e) => setF((p) => ({ ...p, [campo]: e.target.value }));
@@ -129,6 +130,27 @@ export default function Perfil() {
       toast.error(mensajeDeError(err));
     } finally {
       setSubiendo(false);
+      e.target.value = '';
+    }
+  }
+
+  async function adjuntarCertificado(e) {
+    const archivo = e.target.files?.[0];
+    if (!archivo) return;
+    setSubiendoCert(true);
+    try {
+      const url = await subirCertificado(usuario.id, archivo);
+      const { error: err } = await supabase
+        .from('editores')
+        .update({ certificado_url: url })
+        .eq('perfil_id', usuario.id);
+      if (err) throw err;
+      await refrescar();
+      toast.exito('Certificado adjuntado. Lo revisamos en la llamada.');
+    } catch (err) {
+      toast.error(mensajeDeError(err));
+    } finally {
+      setSubiendoCert(false);
       e.target.value = '';
     }
   }
@@ -460,6 +482,35 @@ export default function Perfil() {
                 )}
               </>
             )}
+
+            {/* Alumnos del Método: el PDF es evidencia para la llamada, no
+                otorga nada por sí solo. */}
+            <div className="mt-4 border-t border-line pt-4">
+              <p className="text-[13px] leading-relaxed text-muted">
+                ¿Eres alumno del {CERTIFICADO.NOMBRE_METODO} de Fabrizio Vincenti? Adjunta tu certificado en PDF y lo
+                revisamos en la llamada.
+              </p>
+              {editor?.certificado_url && (
+                <a
+                  href={editor.certificado_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-2 block text-[12.5px] font-medium text-flame hover:underline"
+                >
+                  Ver el certificado que adjuntaste
+                </a>
+              )}
+              <label className="btn btn-ghost btn-sm mt-3 w-full cursor-pointer">
+                {subiendoCert ? 'Subiendo…' : editor?.certificado_url ? 'Cambiar certificado' : 'Adjuntar certificado'}
+                <input
+                  type="file"
+                  accept="application/pdf"
+                  className="sr-only"
+                  onChange={adjuntarCertificado}
+                  disabled={subiendoCert}
+                />
+              </label>
+            </div>
           </Card>
 
           <Card className="p-5">

@@ -187,6 +187,9 @@ create table if not exists public.editores (
   solicitada_en         timestamptz,
   resuelta_en           timestamptz,
   nota_verificacion     text,
+  -- PDF del certificado del Método Editor IA, si el editor es alumno. Es
+  -- evidencia para la llamada, no el distintivo: el check lo sigue dando el admin.
+  certificado_url       text,
 
   trabajos_completados  int not null default 0,
   entregas_a_tiempo     int not null default 0,
@@ -1097,7 +1100,7 @@ create policy editores_update on public.editores for update to authenticated
 -- dejaría de significar algo. Solo los mueven las funciones y el admin.
 -- `modalidades` sí lo edita, y la restricción de la tabla impide dejarlo vacío.
 revoke update on public.editores from authenticated;
-grant update (especialidad, herramientas_ia, link_portafolio, capacidad_semanal, modalidades)
+grant update (especialidad, herramientas_ia, link_portafolio, capacidad_semanal, modalidades, certificado_url)
   on public.editores to authenticated;
 
 -- ── portafolio ────────────────────────────────────────────────────────────
@@ -1210,7 +1213,11 @@ create policy app_config_update on public.app_config for update to authenticated
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values
   ('avatares',   'avatares',   true, 524288, array['image/jpeg','image/png','image/webp']),
-  ('miniaturas', 'miniaturas', true, 524288, array['image/jpeg','image/png','image/webp'])
+  ('miniaturas', 'miniaturas', true, 524288, array['image/jpeg','image/png','image/webp']),
+  -- El certificado lo sube el propio editor. Bucket público: con bucket público
+  -- el PDF se sirve por URL sin política de select, así que nadie puede listar
+  -- el bucket y enumerar certificados ajenos.
+  ('certificados','certificados', true, 2097152, array['application/pdf'])
 on conflict (id) do update
   set public = excluded.public,
       file_size_limit = excluded.file_size_limit,
@@ -1223,15 +1230,15 @@ create policy "imagenes lectura publica" on storage.objects for select
 
 drop policy if exists "imagenes subida propia" on storage.objects;
 create policy "imagenes subida propia" on storage.objects for insert to authenticated
-  with check (bucket_id in ('avatares','miniaturas') and (storage.foldername(name))[1] = auth.uid()::text);
+  with check (bucket_id in ('avatares','miniaturas','certificados') and (storage.foldername(name))[1] = auth.uid()::text);
 
 drop policy if exists "imagenes update propia" on storage.objects;
 create policy "imagenes update propia" on storage.objects for update to authenticated
-  using (bucket_id in ('avatares','miniaturas') and (storage.foldername(name))[1] = auth.uid()::text);
+  using (bucket_id in ('avatares','miniaturas','certificados') and (storage.foldername(name))[1] = auth.uid()::text);
 
 drop policy if exists "imagenes borrado propio" on storage.objects;
 create policy "imagenes borrado propio" on storage.objects for delete to authenticated
-  using (bucket_id in ('avatares','miniaturas') and (storage.foldername(name))[1] = auth.uid()::text);
+  using (bucket_id in ('avatares','miniaturas','certificados') and (storage.foldername(name))[1] = auth.uid()::text);
 
 
 -- ───────────────────────────────────────────────────────────────────────────

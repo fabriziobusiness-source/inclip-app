@@ -1,4 +1,4 @@
-import { IMAGENES } from '../config';
+import { IMAGENES, CERTIFICADO } from '../config';
 import { supabase } from './supabase';
 
 /* Comprimir en el navegador antes de subir.
@@ -51,5 +51,21 @@ export async function subirImagen(bucket, usuarioId, archivo) {
   if (error) throw error;
 
   const { data } = supabase.storage.from(bucket).getPublicUrl(ruta);
+  return data.publicUrl;
+}
+
+/** Sube el PDF del certificado a `certificados/<uid>/<archivo>`.
+    Sin comprimir: un PDF no pasa por canvas. */
+export async function subirCertificado(usuarioId, archivo) {
+  if (archivo.type !== 'application/pdf') throw new Error('El certificado tiene que ser un PDF.');
+  if (archivo.size > CERTIFICADO.MAX_BYTES) throw new Error('Ese PDF pesa más de 2 MB. Sube uno más liviano.');
+
+  const ruta = `${usuarioId}/${Date.now()}.pdf`;
+  const { error } = await supabase.storage
+    .from('certificados')
+    .upload(ruta, archivo, { contentType: 'application/pdf', upsert: false, cacheControl: '31536000' });
+  if (error) throw error;
+
+  const { data } = supabase.storage.from('certificados').getPublicUrl(ruta);
   return data.publicUrl;
 }
