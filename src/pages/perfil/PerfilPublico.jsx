@@ -2,7 +2,7 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useDatos } from '../../hooks/useDatos';
 import { fecha, dominioDe } from '../../lib/formato';
-import { ESPECIALIDADES, REGLAS } from '../../config';
+import { ESPECIALIDADES, REGLAS, CERTIFICADO } from '../../config';
 
 import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
@@ -123,6 +123,20 @@ export default function PerfilPublico() {
                   {c.certificado_ia && <SelloIA />}
                   {c.estado === 'aprobado' && <BadgeEstadoEditor estado="aprobado" />}
                 </div>
+
+                {/* El PDF lo sube el propio editor: mientras no tenga el sello
+                    de IA, se dice que nadie lo revisó todavía. */}
+                {c.certificado_url && (
+                  <a
+                    href={c.certificado_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-3 block text-[12.5px] font-medium text-flame hover:underline"
+                  >
+                    Certificado del {CERTIFICADO.NOMBRE_METODO} (PDF)
+                    {!c.certificado_ia && ' · lo subió el editor, todavía sin revisar'}
+                  </a>
+                )}
               </div>
             </div>
 
