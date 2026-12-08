@@ -8,19 +8,20 @@ import { dinero, dineroUnitario, fecha, textoPlazo, dominioDe, normalizarUrl } f
 import { infoEstadoTrabajo } from '../../lib/estados';
 import { REGLAS } from '../../config';
 
-import { Encabezado } from '../../components/Layout';
-import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
-import { BadgeInfo, BadgeEstadoTrabajo } from '../../components/ui/Badge';
+import { BadgeEstadoTrabajo } from '../../components/ui/Badge';
 import Avatar from '../../components/ui/Avatar';
 import StarRating from '../../components/ui/StarRating';
-import PriceDisplay from '../../components/ui/PriceDisplay';
+import PriceDisplay, { LineaReferencia } from '../../components/ui/PriceDisplay';
+import FilaEnlace from '../../components/ui/FilaEnlace';
+import Meta from '../../components/ui/Meta';
 import Modal from '../../components/ui/Modal';
 import Input, { Textarea } from '../../components/ui/Input';
 import Aviso from '../../components/ui/Aviso';
 import EmptyState from '../../components/ui/EmptyState';
 import { SkeletonFilas } from '../../components/ui/Skeleton';
-import ListaPostulaciones from '../../components/ListaPostulaciones';
+import ListaPostulaciones, { OrdenOfertas } from '../../components/ListaPostulaciones';
+import { SelloVerificado } from '../../components/Distintivos';
 import ModalCalificar from '../../components/ModalCalificar';
 
 export default function DetalleTrabajo() {
@@ -30,6 +31,7 @@ export default function DetalleTrabajo() {
   const toast = useToast();
 
   const [aceptando, setAceptando] = useState(null);
+  const [orden, setOrden] = useState('precio');
   const [accion, setAccion] = useState(null); // 'ajustes' | 'cancelar' | 'calificar' | 'editar'
   const [comentario, setComentario] = useState('');
   const [ocupado, setOcupado] = useState(false);
@@ -200,77 +202,86 @@ export default function DetalleTrabajo() {
   const yaCalifique = (t.calificaciones || []).some((c) => c.de_perfil_id === usuario.id);
   const editor = t.editor;
   const info = infoEstadoTrabajo(t.estado);
+  const abierto = t.estado === 'abierto';
+  const porClipPublicado = t.precio_por_clip ?? (t.cantidad_clips ? Math.round((t.precio_total / t.cantidad_clips) * 100) / 100 : null);
 
   return (
     <>
-      <Link to="/cliente/trabajos" className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-mut hover:text-paper">
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+      <Link to="/cliente/trabajos" className="volver mb-3">
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         Mis trabajos
       </Link>
 
-      <Encabezado
-        titulo={t.titulo}
-        bajada={info.descripcionCliente}
-        accion={
-          t.estado === 'abierto' ? (
+      {/* ── Cabecera: estado, título y la línea de datos ── */}
+      <header className="mb-8 lg:mb-10">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+          <BadgeEstadoTrabajo estado={t.estado} />
+          <span className="text-etiqueta text-muted">{info.descripcionCliente}</span>
+        </div>
+
+        <div className="mt-3 flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
+          <h1 className="min-w-0 max-w-3xl text-h1 sm:text-titular">{t.titulo}</h1>
+          {abierto && (
             <div className="flex flex-wrap gap-2">
               <Button variante="ghost" tamano="sm" onClick={abrirEdicion}>
                 Ajustar
               </Button>
-              <Button variante="danger" tamano="sm" onClick={() => setAccion('cancelar')}>
+              <Button variante="quiet" tamano="sm" onClick={() => setAccion('cancelar')}>
                 Cerrar trabajo
               </Button>
             </div>
-          ) : null
-        }
-      />
+          )}
+        </div>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_320px] lg:items-start">
-        <div className="space-y-4">
-          {/* ── Entrega pendiente de revisar ── */}
+        <Meta className="num mt-4 text-chico text-muted">
+          <span className="font-bold text-paper">
+            {t.cantidad_clips} clip{t.cantidad_clips === 1 ? '' : 's'}
+          </span>
+          <span>
+            Entrega {fecha(t.fecha_limite, { corto: true })}, {textoPlazo(t.fecha_limite).toLowerCase()}
+          </span>
+          <span>Publicado {fecha(t.creado_en, { corto: true })}</span>
+          {t.requiere_publicacion && <span>Incluye publicación</span>}
+        </Meta>
+      </header>
+
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-12">
+        <div className="min-w-0 space-y-12">
+          {/* ── Entrega pendiente de revisar: lo único que pide acción ── */}
           {t.estado === 'entregado' && ultimaEntrega && (
-            <Card className="border-flame/35 p-5">
-              <h2 className="text-[15px] font-semibold tight">Tienes una entrega para revisar</h2>
-              <p className="mt-1 text-[13px] text-mut">
-                Versión {ultimaEntrega.version} · {fecha(ultimaEntrega.creado_en)}
-              </p>
+            <section aria-labelledby="revisar" className="rise border-t-2 border-flame pt-5">
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 id="revisar" className="text-h2">
+                  Te entregaron los clips
+                </h2>
+                <span className="num text-etiqueta text-muted">
+                  Versión {ultimaEntrega.version} · {fecha(ultimaEntrega.creado_en, { corto: true })}
+                </span>
+              </div>
 
-              <div className="mt-4 space-y-3">
-                <a
+              <div className="mt-5 space-y-3">
+                <FilaEnlace
                   href={ultimaEntrega.url_entrega}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex items-center justify-between gap-3 rounded-xl border border-line bg-paper/[0.02] px-4 py-3 transition-colors hover:border-cy/40"
-                >
-                  <span className="min-w-0">
-                    <span className="block text-[13.5px] font-medium">Abrir la carpeta con los clips</span>
-                    <span className="block truncate text-[12px] text-mut">{dominioDe(ultimaEntrega.url_entrega)}</span>
-                  </span>
-                  <svg viewBox="0 0 24 24" className="h-4 w-4 shrink-0 text-cy" fill="none" stroke="currentColor" strokeWidth="2">
-                    <path d="M7 17L17 7M17 7H8M17 7v9" strokeLinecap="round" strokeLinejoin="round" />
-                  </svg>
-                </a>
+                  titulo="Abrir la carpeta con los clips"
+                  detalle={dominioDe(ultimaEntrega.url_entrega)}
+                  destacado
+                />
 
                 {ultimaEntrega.nota && (
-                  <p className="rounded-xl border border-line bg-paper/[0.02] px-4 py-3 text-[13px] leading-relaxed text-mut">
+                  <p className="border-l-2 border-line3 pl-3 text-chico leading-relaxed text-muted">
                     {ultimaEntrega.nota}
                   </p>
                 )}
 
                 {ultimaEntrega.links_publicaciones?.length > 0 && (
-                  <div>
-                    <p className="mb-1.5 text-[13px] font-medium">Publicaciones</p>
+                  <div className="pt-2">
+                    <p className="rotulo mb-1.5">Publicaciones</p>
                     <ul className="space-y-1">
                       {ultimaEntrega.links_publicaciones.map((l) => (
-                        <li key={l}>
-                          <a
-                            href={l}
-                            target="_blank"
-                            rel="noopener noreferrer"
-                            className="text-[13px] text-cy hover:underline"
-                          >
+                        <li key={l} className="truncate">
+                          <a href={l} target="_blank" rel="noopener noreferrer" className="enlace text-chico">
                             {l}
                           </a>
                         </li>
@@ -280,54 +291,70 @@ export default function DetalleTrabajo() {
                 )}
               </div>
 
-              <div className="mt-5 flex flex-wrap gap-2">
-                <Button onClick={() => aprobar(ultimaEntrega.id)} cargando={ocupado}>
+              <div className="mt-6 flex flex-wrap gap-2">
+                <Button tamano="lg" onClick={() => aprobar(ultimaEntrega.id)} cargando={ocupado}>
                   Aprobar y liberar pago
                 </Button>
                 {t.rondas_ajuste < REGLAS.RONDAS_AJUSTE && (
-                  <Button variante="ghost" onClick={() => setAccion('ajustes')}>
+                  <Button variante="ghost" tamano="lg" onClick={() => setAccion('ajustes')}>
                     Pedir ajustes
                   </Button>
                 )}
               </div>
-              <p className="mt-3 text-[12.5px] text-mut">
+              <p className="mt-3 max-w-[60ch] text-etiqueta text-muted">
                 {t.rondas_ajuste < REGLAS.RONDAS_AJUSTE
-                  ? `Tienes ${REGLAS.RONDAS_AJUSTE} ronda de ajustes. Úsala bien: junta todo lo que quieras cambiar en un solo pedido.`
+                  ? `Tienes ${REGLAS.RONDAS_AJUSTE} ronda de ajustes. Junta todo lo que quieras cambiar en un solo pedido.`
                   : 'Ya usaste tu ronda de ajustes en este trabajo.'}
               </p>
-            </Card>
+            </section>
           )}
 
-          {/* ── Ofertas recibidas ── */}
-          {t.estado === 'abierto' && (
-            <Card className="p-5">
-              <h2 className="mb-4 text-[15px] font-semibold tight">
-                Ofertas recibidas{pendientes.length > 0 && <span className="ml-2 text-cy">{pendientes.length}</span>}
-              </h2>
+          {/* ── El libro de ofertas ── */}
+          {abierto && (
+            <section aria-labelledby="ofertas">
+              <div className="mb-5 flex flex-wrap items-end justify-between gap-3">
+                <h2 id="ofertas" className="text-h2">
+                  Ofertas <span className="num text-muted">{pendientes.length}</span>
+                </h2>
+                {pendientes.length > 1 && <OrdenOfertas orden={orden} onCambiar={setOrden} />}
+              </div>
 
               {pendientes.length === 0 ? (
-                <EmptyState
-                  variante="plano"
-                  titulo="Todavía nadie ofertó"
-                  mensaje="Los editores ven tu trabajo en su listado apenas lo publicas. Si en un día no llega nada, casi siempre es el precio o que falta el link del material."
-                  accion={t.url_material_fuente ? 'Ajustar el precio' : 'Agregar el material'}
-                  accionOnClick={abrirEdicion}
-                />
+                <>
+                  <LineaReferencia total={t.precio_total} porClip={porClipPublicado} />
+                  <EmptyState
+                    variante="plano"
+                    className="mt-6"
+                    titulo="Todavía nadie ofertó"
+                    mensaje="Los editores ven tu trabajo apenas lo publicas. Si en un día no llega nada, casi siempre es el precio o que falta el link del material."
+                    accion={t.url_material_fuente ? 'Ajustar el precio' : 'Agregar el material'}
+                    accionOnClick={abrirEdicion}
+                  />
+                </>
               ) : (
                 <ListaPostulaciones
                   postulaciones={pendientes}
                   presupuesto={t.precio_total}
+                  porClip={porClipPublicado}
+                  orden={orden}
                   onAceptar={aceptarOferta}
                   aceptando={aceptando}
                 />
               )}
-            </Card>
+
+              <p className="mt-6 max-w-[60ch] text-etiqueta text-muted">
+                Las ofertas vencen a las {REGLAS.HORAS_EXPIRACION_OFERTA} horas si no respondes. Si ninguna te
+                convence, puedes cerrar el trabajo sin elegir a nadie.
+              </p>
+            </section>
           )}
 
           {/* ── Sin entregas todavía ── */}
           {entregas.length === 0 && ['asignado', 'en_progreso'].includes(t.estado) && (
-            <Card className="p-5">
-              <h2 className="mb-4 text-[15px] font-semibold tight">Entregas</h2>
+            <section aria-labelledby="entregas">
+              <h2 id="entregas" className="mb-4 text-h2">
+                Entregas
+              </h2>
               <EmptyState
                 variante="plano"
                 titulo="Todavía no hay entregas"
@@ -335,162 +362,135 @@ export default function DetalleTrabajo() {
                 accion={t.url_material_fuente ? 'Revisar el material que enviaste' : undefined}
                 accionHref={t.url_material_fuente || undefined}
               />
-            </Card>
+            </section>
           )}
 
           {/* ── Historial de entregas ── */}
           {entregas.length > 0 && t.estado !== 'entregado' && (
-            <Card className="p-5">
-              <h2 className="mb-4 text-[15px] font-semibold tight">Entregas</h2>
-              <div className="space-y-3">
+            <section aria-labelledby="entregas">
+              <h2 id="entregas" className="mb-2 text-h2">
+                Entregas
+              </h2>
+              <div>
                 {entregas.map((e) => (
-                  <div key={e.id} className="rounded-xl border border-line bg-paper/[0.02] p-4">
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="text-[13.5px] font-medium">Versión {e.version}</span>
-                      <span className="text-[12px] text-mut">{fecha(e.creado_en)}</span>
+                  <div key={e.id} className="fila py-4">
+                    <div className="flex flex-wrap items-baseline justify-between gap-2">
+                      <span className="text-chico font-bold">Versión {e.version}</span>
+                      <span className="num text-micro text-muted">{fecha(e.creado_en)}</span>
                     </div>
                     <a
                       href={e.url_entrega}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="mt-2 block truncate text-[13px] text-cy hover:underline"
+                      className="enlace mt-1.5 block truncate text-chico"
                     >
-                      {e.url_entrega}
+                      {dominioDe(e.url_entrega)}
                     </a>
-                    {e.nota && <p className="mt-2 text-[13px] leading-relaxed text-mut">{e.nota}</p>}
+                    {e.nota && <p className="mt-2 text-chico leading-relaxed text-muted">{e.nota}</p>}
                     {e.revisiones?.map((r) => (
-                      <p
-                        key={r.id}
-                        className="mt-2 rounded-lg border border-flame/30 bg-flame/[0.07] px-3 py-2 text-[12.5px] leading-relaxed text-mut"
-                      >
-                        <strong className="text-paper">Ajustes que pediste: </strong>
+                      <p key={r.id} className="mt-3 border-l-2 border-line3 pl-3 text-chico leading-relaxed text-muted">
+                        <strong className="font-bold text-paper">Ajustes que pediste: </strong>
                         {r.comentario}
                       </p>
                     ))}
                   </div>
                 ))}
               </div>
-            </Card>
+            </section>
           )}
 
           {/* ── Descripción ── */}
-          <Card className="p-5">
-            <h2 className="mb-3 text-[15px] font-semibold tight">Lo que pediste</h2>
-            <p className="whitespace-pre-wrap text-[13.5px] leading-relaxed text-mut">{t.descripcion}</p>
+          <section aria-labelledby="pedido">
+            <h2 id="pedido" className="mb-3 text-h2">
+              Lo que pediste
+            </h2>
+            <p className="max-w-[60ch] whitespace-pre-wrap text-cuerpo leading-relaxed text-muted">{t.descripcion}</p>
 
             {(t.url_material_fuente || t.url_referencias) && (
-              <div className="mt-4 space-y-2 border-t border-line pt-4">
+              <div className="mt-5 grid gap-2 sm:grid-cols-2">
                 {t.url_material_fuente && (
-                  <a
+                  <FilaEnlace
                     href={t.url_material_fuente}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block text-[13px] text-cy hover:underline"
-                  >
-                    Material en bruto · {dominioDe(t.url_material_fuente)}
-                  </a>
+                    titulo="Material en bruto"
+                    detalle={dominioDe(t.url_material_fuente)}
+                  />
                 )}
                 {t.url_referencias && (
-                  <a
-                    href={t.url_referencias}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block text-[13px] text-cy hover:underline"
-                  >
-                    Referencias · {dominioDe(t.url_referencias)}
-                  </a>
+                  <FilaEnlace href={t.url_referencias} titulo="Referencias" detalle={dominioDe(t.url_referencias)} />
                 )}
               </div>
             )}
-          </Card>
+          </section>
         </div>
 
-        {/* ── Columna lateral ── */}
-        <div className="space-y-4 lg:sticky lg:top-8">
-          <Card className="p-5">
-            <div className="mb-4 flex flex-wrap gap-2">
-              <BadgeEstadoTrabajo estado={t.estado} />
-              {t.requiere_publicacion && (
-                <BadgeInfo>Incluye publicación</BadgeInfo>
-              )}
-            </div>
-
+        {/* ── Ficha del trabajo ── */}
+        <aside className="space-y-8 lg:sticky lg:top-24">
+          <div className="card p-5">
             <PriceDisplay
               etiqueta={t.precio_acordado ? 'Precio acordado' : 'Tu presupuesto'}
               total={t.precio_acordado || t.precio_total}
               cantidadClips={t.cantidad_clips}
               porClip={t.precio_acordado_clip || t.precio_por_clip}
+              acento={false}
             />
 
             {t.precio_acordado && Number(t.precio_acordado) !== Number(t.precio_total) && (
-              <p className="num mt-2 text-[12.5px] text-mut">
-                Tu presupuesto era {dinero(t.precio_total)}
-              </p>
+              <p className="num mt-2 text-etiqueta text-muted">Tu presupuesto era {dinero(t.precio_total)}</p>
             )}
 
-            <dl className="mt-5 space-y-2.5 border-t border-line pt-4 text-[13px]">
-              <div className="flex justify-between gap-3">
-                <dt className="text-mut">Fecha límite</dt>
-                <dd className="text-right">{fecha(t.fecha_limite)}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-mut">Plazo</dt>
-                <dd className="text-right">{textoPlazo(t.fecha_limite)}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-mut">Publicado</dt>
-                <dd className="text-right">{fecha(t.creado_en)}</dd>
-              </div>
+            <dl className="mt-5 border-t border-line text-chico">
+              <FilaDato etiqueta="Fecha límite" valor={fecha(t.fecha_limite)} />
+              <FilaDato etiqueta="Plazo" valor={textoPlazo(t.fecha_limite)} />
+              <FilaDato etiqueta="Publicado" valor={fecha(t.creado_en)} />
               {t.requiere_publicacion && t.plataformas_publicacion?.length > 0 && (
-                <div className="flex justify-between gap-3">
-                  <dt className="text-mut">Publicar en</dt>
-                  <dd className="text-right">{t.plataformas_publicacion.join(', ')}</dd>
-                </div>
+                <FilaDato etiqueta="Publicar en" valor={t.plataformas_publicacion.join(', ')} />
               )}
               {t.precio_acordado && (
-                <div className="flex justify-between gap-3">
-                  <dt className="text-mut">Depósito</dt>
-                  <dd className={`text-right ${t.deposito_confirmado ? 'text-paper' : 'text-flame'}`}>
-                    {t.deposito_confirmado ? 'Confirmado' : 'Pendiente'}
-                  </dd>
-                </div>
+                <FilaDato
+                  etiqueta="Depósito"
+                  valor={
+                    <span className={`tag ${t.deposito_confirmado ? 'tag-activo' : 'tag-espera'}`}>
+                      {t.deposito_confirmado ? 'Confirmado' : 'Pendiente'}
+                    </span>
+                  }
+                />
               )}
             </dl>
-          </Card>
+          </div>
 
           {/* ── Editor asignado ── */}
           {editor && (
-            <Card className="p-5">
-              <h2 className="mb-3 text-[15px] font-semibold tight">Tu editor</h2>
-              <Link to={`/editor/perfil/${editor.perfil_id}`} className="flex items-center gap-3">
-                <Avatar url={editor.perfiles?.foto_url} nombre={editor.perfiles?.nombre} tamano="md" />
+            <div>
+              <p className="rotulo mb-3">Tu editor</p>
+              <Link to={`/editor/perfil/${editor.perfil_id}`} className="group flex items-center gap-3">
+                <Avatar url={editor.perfiles?.foto_url} nombre={editor.perfiles?.nombre} tamano="lg" />
                 <div className="min-w-0">
-                  <p className="truncate text-[14px] font-semibold">{editor.perfiles?.nombre}</p>
+                  <p className="flex items-center gap-1.5 text-h3 font-bold group-hover:underline">
+                    <span className="truncate">{editor.perfiles?.nombre}</span>
+                    {editor.verificado && <SelloVerificado tamano={16} />}
+                  </p>
                   <StarRating
                     valor={editor.calificacion_promedio}
                     total={editor.total_calificaciones}
-                    className="mt-0.5"
+                    className="mt-1"
                   />
                 </div>
               </Link>
-              <Button variante="ghost" tamano="sm" to={`/editor/perfil/${editor.perfil_id}`} className="mt-4 w-full">
-                Ver su perfil
-              </Button>
-            </Card>
+            </div>
           )}
 
           {/* ── Calificación ── */}
           {t.estado === 'completado' && (
-            <Card className="p-5">
-              <h2 className="text-[15px] font-semibold tight">Calificación</h2>
+            <div className="border-t border-line pt-6">
+              <h2 className="text-h3 font-bold">Calificación</h2>
               {yaCalifique ? (
-                <p className="mt-2 text-[13px] leading-relaxed text-mut">
+                <p className="mt-2 text-chico leading-relaxed text-muted">
                   Ya calificaste. Se destapa cuando el editor también lo haga o pasen{' '}
                   {REGLAS.DIAS_HASTA_DESTAPAR_CALIFICACION} días.
                 </p>
               ) : (
                 <>
-                  <p className="mt-2 text-[13px] leading-relaxed text-mut">
+                  <p className="mt-2 text-chico leading-relaxed text-muted">
                     Cuenta cómo te fue. Es lo que ayuda al próximo emprendedor a elegir.
                   </p>
                   <Button tamano="sm" className="mt-4 w-full" onClick={() => setAccion('calificar')}>
@@ -498,16 +498,9 @@ export default function DetalleTrabajo() {
                   </Button>
                 </>
               )}
-            </Card>
+            </div>
           )}
-
-          {t.estado === 'abierto' && (
-            <Aviso tipo="info">
-              Las ofertas expiran a las {REGLAS.HORAS_EXPIRACION_OFERTA} horas si no respondes. Si ninguna te
-              convence, puedes cerrar el trabajo sin elegir a nadie.
-            </Aviso>
-          )}
-        </div>
+        </aside>
       </div>
 
       {/* ── Modales ── */}
@@ -566,7 +559,7 @@ export default function DetalleTrabajo() {
 
           <div className="border border-line bg-paper/[0.03] px-4 py-3" aria-live="polite">
             {parseFloat(edicion.precio_total) > 0 ? (
-              <p className="num text-[0.875rem] text-muted">
+              <p className="num text-chico text-muted">
                 Queda en{' '}
                 <strong className="font-bold text-paper">
                   {dineroUnitario(Math.round((parseFloat(edicion.precio_total) / t.cantidad_clips) * 100) / 100)}
@@ -574,7 +567,7 @@ export default function DetalleTrabajo() {
                 por clip, sobre {t.cantidad_clips} clips.
               </p>
             ) : (
-              <p className="text-[0.875rem] text-muted">Escribe el total y te decimos cuánto sale cada clip.</p>
+              <p className="text-chico text-muted">Escribe el total y te decimos cuánto sale cada clip.</p>
             )}
           </div>
 
@@ -623,5 +616,15 @@ export default function DetalleTrabajo() {
         onListo={recargar}
       />
     </>
+  );
+}
+
+/* Una fila de la ficha: dato a la izquierda, valor a la derecha. */
+function FilaDato({ etiqueta, valor }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 border-b border-line py-2.5 last:border-b-0">
+      <dt className="text-muted">{etiqueta}</dt>
+      <dd className="num text-right font-bold">{valor}</dd>
+    </div>
   );
 }

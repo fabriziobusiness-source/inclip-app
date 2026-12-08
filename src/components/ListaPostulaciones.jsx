@@ -1,27 +1,48 @@
-import { useState } from 'react';
+import { Fragment, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { dinero, dineroUnitario, tiempoRelativo } from '../lib/formato';
 import Avatar from './ui/Avatar';
+import Meta from './ui/Meta';
 import Button from './ui/Button';
 import StarRating from './ui/StarRating';
-import { BadgeInfo, BadgeEstadoPostulacion } from './ui/Badge';
+import { BadgeEstadoPostulacion } from './ui/Badge';
 import { SelloVerificado, SelloIA } from './Distintivos';
-import { DiferenciaPrecio } from './ui/PriceDisplay';
+import { DiferenciaPrecio, LineaReferencia } from './ui/PriceDisplay';
 
-/* Las ofertas se ordenan por precio o por calificación porque son los dos
-   ejes con los que de verdad se decide. Cualquier otro orden es decoración. */
+/* ══════════════════════════════════════════════════════════════
+   El libro de ofertas.
+
+   Ordenado por precio, funciona como un libro de órdenes: arriba
+   de la línea naranja quedan las ofertas más caras que tu
+   presupuesto, debajo las que entran en él. Mientras más cerca de
+   la línea, más cerca de lo que publicaste. Sin leer un número ya
+   sabes cuántas te sirven.
+
+   Por calificación o por fecha, la línea queda arriba como
+   referencia y cada fila dice su diferencia.
+   ══════════════════════════════════════════════════════════════ */
 
 const ORDENES = [
-  { valor: 'precio', etiqueta: 'Menor precio' },
-  { valor: 'calificacion', etiqueta: 'Mejor calificado' },
-  { valor: 'reciente', etiqueta: 'Más reciente' },
+  { valor: 'precio', etiqueta: 'Precio' },
+  { valor: 'calificacion', etiqueta: 'Calificación' },
+  { valor: 'reciente', etiqueta: 'Recientes' },
 ];
 
-export default function ListaPostulaciones({ postulaciones, presupuesto, onAceptar, aceptando, editable = true }) {
-  const [orden, setOrden] = useState('precio');
+export function OrdenOfertas({ orden, onCambiar }) {
+  return (
+    <div className="segmento" role="group" aria-label="Ordenar ofertas">
+      {ORDENES.map((o) => (
+        <button key={o.valor} type="button" onClick={() => onCambiar(o.valor)} aria-pressed={orden === o.valor}>
+          {o.etiqueta}
+        </button>
+      ))}
+    </div>
+  );
+}
 
-  const lista = [...(postulaciones || [])].sort((a, b) => {
-    if (orden === 'precio') return Number(a.precio_total) - Number(b.precio_total);
+export function ordenarOfertas(postulaciones, orden) {
+  return [...(postulaciones || [])].sort((a, b) => {
+    if (orden === 'precio') return Number(b.precio_total) - Number(a.precio_total);
     if (orden === 'calificacion') {
       const ca = a.editores?.calificacion_promedio ?? 0;
       const cb = b.editores?.calificacion_promedio ?? 0;
@@ -30,111 +51,133 @@ export default function ListaPostulaciones({ postulaciones, presupuesto, onAcept
     }
     return new Date(b.creado_en) - new Date(a.creado_en);
   });
+}
+
+export default function ListaPostulaciones({
+  postulaciones,
+  presupuesto,
+  porClip,
+  orden = 'precio',
+  onAceptar,
+  aceptando,
+  editable = true,
+}) {
+  const lista = ordenarOfertas(postulaciones, orden);
+  const ref = Number(presupuesto);
+
+  // Dónde cae la línea: antes de la primera oferta que entra en el presupuesto.
+  let corte = 0;
+  if (orden === 'precio') {
+    corte = lista.findIndex((p) => Number(p.precio_total) <= ref + 0.005);
+    if (corte === -1) corte = lista.length;
+  }
+
+  const linea = (
+    <LineaReferencia
+      key="linea"
+      total={presupuesto}
+      porClip={porClip}
+      nota={orden === 'precio' ? `${lista.length - corte} de ${lista.length} entran` : undefined}
+      className={corte === 0 ? 'mb-1' : 'my-1'}
+    />
+  );
 
   return (
     <div>
-      <div className="mb-3 flex flex-wrap items-center gap-2">
-        <span className="text-[12.5px] text-mut">Ordenar por</span>
-        {ORDENES.map((o) => (
-          <button
-            key={o.valor}
-            type="button"
-            onClick={() => setOrden(o.valor)}
-            aria-pressed={orden === o.valor}
-            className={`rounded-full border px-3 py-1 text-[12.5px] transition-colors ${
-              orden === o.valor
-                ? 'border-cy/45 bg-cy/[0.09] text-cy'
-                : 'border-line bg-paper/[0.02] text-mut hover:border-line2 hover:text-paper'
-            }`}
-          >
-            {o.etiqueta}
-          </button>
-        ))}
-      </div>
-
-      <div className="space-y-2">
-        {lista.map((p) => {
-          const perfil = p.editores?.perfiles;
-          const metricas = p.editores;
-          return (
-            <div key={p.id} className="card p-4">
-              <div className="flex flex-wrap items-start gap-4">
-                <Avatar url={perfil?.foto_url} nombre={perfil?.nombre} tamano="md" />
-
-                <div className="min-w-0 flex-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="truncate text-[14.5px] font-semibold">{perfil?.nombre || 'Editor'}</p>
-                    {/* El check va pegado al nombre, que es donde el cliente
-                        mira antes que al precio. */}
-                    {metricas?.verificado && <SelloVerificado tamano={15} />}
-                    {metricas?.certificado_ia && <SelloIA />}
-                    {/* Neutro a propósito: el verde de "acepta tu precio" ya lo
-                        pone DiferenciaPrecio abajo. Repetirlo aquí en color
-                        diluiría el único significado que tiene ese verde. */}
-                    {p.tipo === 'acepta_precio' && <BadgeInfo>Aceptó tu precio</BadgeInfo>}
-                    {p.estado !== 'pendiente' && <BadgeEstadoPostulacion estado={p.estado} />}
-                  </div>
-
-                  <div className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
-                    <StarRating
-                      valor={metricas?.calificacion_promedio}
-                      total={metricas?.total_calificaciones}
-                    />
-                    <span className="text-[12px] text-mut">
-                      {metricas?.trabajos_completados ?? 0} trabajo
-                      {(metricas?.trabajos_completados ?? 0) === 1 ? '' : 's'} completado
-                      {(metricas?.trabajos_completados ?? 0) === 1 ? '' : 's'}
-                    </span>
-                  </div>
-
-                  {p.mensaje && (
-                    <p className="mt-2.5 rounded-lg border border-line bg-paper/[0.02] px-3 py-2 text-[13px] leading-relaxed text-mut">
-                      {p.mensaje}
-                    </p>
-                  )}
-
-                  {p.plazo_dias && (
-                    <p className="mt-2 text-[12.5px] text-mut">
-                      Entrega en {p.plazo_dias} día{p.plazo_dias === 1 ? '' : 's'}
-                    </p>
-                  )}
-
-                  <p className="mt-2 text-[12px] text-mut">Ofertó {tiempoRelativo(p.creado_en)}</p>
-                </div>
-
-                {/* Precio: total grande, por clip pequeño. Igual que en todas partes. */}
-                <div className="w-full shrink-0 sm:w-auto sm:text-right">
-                  <p className="num text-[24px] font-extrabold leading-none tight text-paper">
-                    {dinero(p.precio_total)}
-                  </p>
-                  <p className="num mt-1 text-[12.5px] text-mut">
-                    {dineroUnitario(p.precio_por_clip)} por clip
-                  </p>
-                  <div className="mt-1.5">
-                    <DiferenciaPrecio oferta={p.precio_total} presupuesto={presupuesto} />
-                  </div>
-
-                  <div className="mt-3 flex flex-wrap gap-2 sm:justify-end">
-                    <Button variante="ghost" tamano="sm" to={`/editor/perfil/${p.editor_id}`}>
-                      Ver perfil
-                    </Button>
-                    {editable && p.estado === 'pendiente' && (
-                      <Button
-                        tamano="sm"
-                        onClick={() => onAceptar(p)}
-                        cargando={aceptando === p.id}
-                        disabled={Boolean(aceptando)}
-                      >
-                        Aceptar oferta
-                      </Button>
-                    )}
-                  </div>
-                </div>
-              </div>
-            </div>
-          );
-        })}
-      </div>
+      {lista.map((p, i) => (
+        <Fragment key={p.id}>
+          {i === corte && linea}
+          <FilaOferta
+            p={p}
+            i={i}
+            presupuesto={presupuesto}
+            editable={editable}
+            onAceptar={onAceptar}
+            aceptando={aceptando}
+            primeraDelGrupo={i === 0 || i === corte}
+          />
+        </Fragment>
+      ))}
+      {corte === lista.length && linea}
     </div>
+  );
+}
+
+function FilaOferta({ p, i, presupuesto, editable, onAceptar, aceptando, primeraDelGrupo }) {
+  const perfil = p.editores?.perfiles;
+  const m = p.editores;
+  const completados = m?.trabajos_completados ?? 0;
+  // Mientras se confirma una elección, las demás se apagan: queda claro cuál se va.
+  const atenuada = Boolean(aceptando) && aceptando !== p.id;
+
+  return (
+    <article
+      className={`entra grid grid-cols-[48px_minmax(0,1fr)_auto] gap-x-3 py-5 transition-opacity duration-[220ms] sm:grid-cols-[48px_minmax(0,1fr)_9.5rem_13rem] sm:gap-x-5 ${
+        primeraDelGrupo ? '' : 'border-t border-line'
+      } ${atenuada ? 'opacity-40' : ''}`}
+      style={{ '--i': i }}
+      aria-label={`Oferta de ${perfil?.nombre || 'un editor'} por ${dinero(p.precio_total)}`}
+    >
+      <Link to={`/editor/perfil/${p.editor_id}`} className="self-start" tabIndex={-1} aria-hidden="true">
+        <Avatar url={perfil?.foto_url} nombre={perfil?.nombre} tamano="ml" />
+      </Link>
+
+      {/* Quién es y por qué confiar: nombre, sellos, reputación, plazo. */}
+      <div className="min-w-0">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+          <Link to={`/editor/perfil/${p.editor_id}`} className="truncate text-cuerpo font-bold hover:underline">
+            {perfil?.nombre || 'Editor'}
+          </Link>
+          {m?.verificado && <SelloVerificado tamano={16} />}
+          {m?.certificado_ia && <SelloIA />}
+          {p.estado !== 'pendiente' && <BadgeEstadoPostulacion estado={p.estado} />}
+        </div>
+
+        <Meta className="mt-1.5 text-etiqueta text-muted">
+          <StarRating valor={m?.calificacion_promedio} total={m?.total_calificaciones} />
+          <span className="num">
+            {completados} trabajo{completados === 1 ? '' : 's'}
+          </span>
+          {p.plazo_dias && (
+            <span className="num font-bold text-paper">
+              Entrega en {p.plazo_dias} día{p.plazo_dias === 1 ? '' : 's'}
+            </span>
+          )}
+          <span>{tiempoRelativo(p.creado_en)}</span>
+        </Meta>
+      </div>
+
+      {/* La cifra. Alineada a la derecha y con ancho fijo en escritorio:
+          las ofertas se comparan bajando la vista por una sola columna. */}
+      <div className="text-right">
+        <p className="cifra text-cifra-s text-paper">{dinero(p.precio_total)}</p>
+        <p className="num mt-1 text-micro text-muted">{dineroUnitario(p.precio_por_clip)} por clip</p>
+        <p className="mt-1">
+          <DiferenciaPrecio oferta={p.precio_total} presupuesto={presupuesto} corto />
+        </p>
+      </div>
+
+      {p.mensaje && (
+        <p className="col-span-3 mt-3 max-w-[60ch] border-l-2 border-line2 pl-3 text-chico text-muted sm:col-span-2 sm:col-start-2 sm:row-start-2">
+          {p.mensaje}
+        </p>
+      )}
+
+      <div className="col-span-3 mt-4 grid grid-cols-2 gap-2 sm:col-span-1 sm:col-start-4 sm:row-start-1 sm:mt-0 sm:flex sm:items-start sm:justify-end">
+        <Button variante="ghost" tamano="sm" to={`/editor/perfil/${p.editor_id}`}>
+          Ver perfil
+        </Button>
+        {editable && p.estado === 'pendiente' && (
+          <Button
+            tamano="sm"
+            onClick={() => onAceptar(p)}
+            cargando={aceptando === p.id}
+            disabled={Boolean(aceptando)}
+          >
+            Elegir
+          </Button>
+        )}
+      </div>
+    </article>
   );
 }

@@ -22,7 +22,7 @@ export default function AvisoPerfil({ className = '' }) {
       <Aviso tipo="warn" titulo="Te falta el perfil para poder ofertar" className={className}>
         Mira los trabajos con calma. Cuando quieras enviar tu primera oferta te vamos a pedir foto y
         portafolio: los clientes eligen viendo eso y tus calificaciones.{' '}
-        <Link to="/editor/perfil" className="font-medium text-cy hover:underline">
+        <Link to="/editor/perfil" className="enlace font-bold">
           Completar ahora
         </Link>
       </Aviso>

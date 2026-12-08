@@ -3,7 +3,6 @@ import { useDatos } from '../../hooks/useDatos';
 import { dinero, fecha } from '../../lib/formato';
 
 import { Encabezado } from '../../components/Layout';
-import Card from '../../components/ui/Card';
 import Avatar from '../../components/ui/Avatar';
 import Aviso from '../../components/ui/Aviso';
 import EmptyState from '../../components/ui/EmptyState';
@@ -33,7 +32,7 @@ export default function Emprendedores() {
       />
 
       {!cargando && lista.length > 0 && (
-        <p className="mb-5 text-[13px] text-mut">
+        <p className="rotulo mb-3">
           {lista.length} registrado{lista.length === 1 ? '' : 's'}
           {sinPublicar > 0 && ` · ${sinPublicar} todavía sin publicar nada`}
         </p>
@@ -46,8 +45,8 @@ export default function Emprendedores() {
       ) : lista.length === 0 ? (
         <EmptyState titulo="Todavía nadie" mensaje="Cuando alguien se registre como emprendedor, aparece aquí." />
       ) : (
-        <div className="space-y-2">
-          {lista.map((p) => {
+        <div className="border-y border-line">
+          {lista.map((p, i) => {
             const trabajos = p.trabajos || [];
             const abiertos = trabajos.filter((t) => t.estado === 'abierto').length;
             const gastado = trabajos
@@ -55,19 +54,19 @@ export default function Emprendedores() {
               .reduce((s, t) => s + Number(t.precio_total || 0), 0);
 
             return (
-              <Card key={p.id} className="p-4">
+              <article key={p.id} className="fila entra px-3 py-5 sm:px-4" style={{ '--i': i }}>
                 <div className="flex flex-wrap items-start gap-4">
-                  <Avatar url={p.foto_url} nombre={p.nombre} tamano="md" />
+                  <Avatar url={p.foto_url} nombre={p.nombre} tamano="ml" />
 
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-[14.5px] font-semibold">{p.nombre || 'Sin nombre'}</p>
+                    <p className="truncate text-cuerpo font-bold">{p.nombre || 'Sin nombre'}</p>
 
-                    <p className="mt-1 text-[12.5px] text-mut">
+                    <p className="mt-1 text-etiqueta text-muted">
                       {[p.ciudad, p.tipo_negocio, p.handle_redes].filter(Boolean).join(' · ') || 'Sin datos'} ·
                       registrado {fecha(p.creado_en)}
                     </p>
 
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-mut">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-etiqueta text-muted">
                       <span>
                         {trabajos.length} trabajo{trabajos.length === 1 ? '' : 's'} publicado
                         {trabajos.length === 1 ? '' : 's'}
@@ -77,13 +76,13 @@ export default function Emprendedores() {
                     </div>
 
                     {p.descripcion && (
-                      <p className="mt-1.5 whitespace-pre-wrap text-[12.5px] leading-relaxed text-mut">
+                      <p className="mt-1.5 whitespace-pre-wrap text-etiqueta leading-relaxed text-muted">
                         {p.descripcion}
                       </p>
                     )}
                   </div>
                 </div>
-              </Card>
+              </article>
             );
           })}
         </div>

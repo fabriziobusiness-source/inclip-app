@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { rolMuestra, clienteMuestra } from '../dev/muestra';
 
 const url = import.meta.env.VITE_SUPABASE_URL;
 const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
@@ -6,9 +7,14 @@ const anonKey = import.meta.env.VITE_SUPABASE_ANON_KEY;
 /* Si faltan las variables, la app arranca igual y muestra una pantalla que
    explica qué falta. Es mucho mejor que una pantalla negra con un error de
    consola que solo entiende quien tiene la consola abierta. */
-export const faltaConfiguracion = !url || !anonKey;
+// Modo muestra (solo `npm run dev`): datos falsos para revisar pantallas sin cuenta. Ver src/dev/muestra.js.
+const rolDeMuestra = import.meta.env.DEV ? rolMuestra() : null;
 
-export const supabase = faltaConfiguracion
+export const faltaConfiguracion = !rolDeMuestra && (!url || !anonKey);
+
+export const supabase = rolDeMuestra
+  ? clienteMuestra(rolDeMuestra)
+  : faltaConfiguracion
   ? null
   : createClient(url, anonKey, {
       auth: {

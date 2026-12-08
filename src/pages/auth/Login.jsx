@@ -78,12 +78,12 @@ export default function Login() {
         )}
         {error && <Aviso tipo="error">{error}</Aviso>}
 
-        <Button type="submit" cargando={enviando} className="w-full">
+        <Button type="submit" tamano="lg" cargando={enviando} className="w-full">
           Entrar
         </Button>
       </form>
 
-      <div className="mt-5 space-y-2 text-center text-[13.5px] text-mut">
+      <div className="mt-6 space-y-2 text-chico text-muted">
         <p>
           <button type="button" onClick={recuperar} disabled={recuperando} className="hover:text-paper hover:underline">
             {recuperando ? 'Enviando…' : 'Olvidé mi contraseña'}
@@ -91,7 +91,7 @@ export default function Login() {
         </p>
         <p>
           ¿No tienes cuenta?{' '}
-          <Link to="/registro" className="font-medium text-cy hover:underline">
+          <Link to="/registro" className="enlace font-bold">
             Regístrate
           </Link>
         </p>

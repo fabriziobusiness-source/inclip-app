@@ -43,7 +43,7 @@ export function SelloVerificado({ tamano = 16, conTexto = false }) {
       title="Identidad verificada por videollamada"
     >
       <IconoVerificado tamano={tamano} />
-      {conTexto && <span className="text-[0.8125rem] font-bold">Verificado</span>}
+      {conTexto && <span className="text-etiqueta font-bold">Verificado</span>}
       <span className="sr-only">Cuenta verificada</span>
     </span>
   );
@@ -53,13 +53,13 @@ export function SelloVerificado({ tamano = 16, conTexto = false }) {
 export function SelloIA({ conTexto = true }) {
   return (
     <span
-      className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-line2 px-2.5 py-1 text-[0.6875rem] font-bold uppercase leading-none tracking-[0.04em] text-paper"
+      className="chip chip-fuerte shrink-0 font-bold"
       title="Domina herramientas de IA en su flujo de trabajo, comprobado en videollamada"
     >
       <svg viewBox="0 0 24 24" width="12" height="12" className="shrink-0" fill="currentColor" aria-hidden="true">
         <path d="M12 2l1.9 5.6L19.5 9l-4.2 3.6 1.2 5.7L12 15.4 7.5 18.3l1.2-5.7L4.5 9l5.6-1.4L12 2z" />
       </svg>
-      {conTexto && 'IA'}
+      {conTexto && 'Certificado IA'}
     </span>
   );
 }
@@ -69,7 +69,7 @@ export function ChipModalidad({ valor, conApodo = false }) {
   const m = infoModalidad(valor);
   return (
     <span
-      className="inline-flex items-center gap-1.5 rounded-full border border-line2 px-2.5 py-1 text-[0.75rem] font-medium leading-none text-muted"
+      className="chip"
       title={m.resumen}
     >
       {conApodo ? m.apodo : m.etiqueta}

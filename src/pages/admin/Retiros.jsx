@@ -5,7 +5,6 @@ import { useToast } from '../../components/ui/Toast';
 import { dinero, fecha } from '../../lib/formato';
 
 import { Encabezado } from '../../components/Layout';
-import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
 import { Textarea } from '../../components/ui/Input';
@@ -79,7 +78,7 @@ export default function Retiros() {
         </Aviso>
       )}
 
-      <div className="mb-5 flex flex-wrap gap-2">
+      <div className="segmento mb-6" role="group" aria-label="Filtrar">
         {[
           { valor: 'pendientes', etiqueta: 'Pendientes' },
           { valor: 'pagados', etiqueta: 'Pagados' },
@@ -90,11 +89,6 @@ export default function Retiros() {
             type="button"
             onClick={() => setFiltro(f.valor)}
             aria-pressed={filtro === f.valor}
-            className={`rounded-full border px-3.5 py-1.5 text-[13px] transition-colors ${
-              filtro === f.valor
-                ? 'border-cy/45 bg-cy/[0.09] text-cy'
-                : 'border-line bg-paper/[0.02] text-mut hover:border-line2 hover:text-paper'
-            }`}
           >
             {f.etiqueta}
           </button>
@@ -108,30 +102,32 @@ export default function Retiros() {
       ) : lista.length === 0 ? (
         <EmptyState titulo="Nada por aquí" mensaje="No hay retiros en este estado." />
       ) : (
-        <div className="space-y-2">
-          {lista.map((r) => (
-            <Card key={r.id} className="p-4">
+        <div className="border-y border-line">
+          {lista.map((r, i) => (
+            <article key={r.id} className="fila entra px-3 py-5 sm:px-4" style={{ '--i': i }}>
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0 flex-1">
                   <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                    <p className="text-[14.5px] font-semibold">{r.editores?.perfiles?.nombre || 'Editor'}</p>
+                    <p className="text-cuerpo font-bold">{r.editores?.perfiles?.nombre || 'Editor'}</p>
                     <BadgeEstadoRetiro estado={r.estado} />
                   </div>
 
-                  <p className="text-[12.5px] text-mut">
+                  <p className="text-etiqueta text-muted">
                     {r.metodo} · solicitado {fecha(r.creado_en)}
                     {r.procesado_en && ` · resuelto ${fecha(r.procesado_en)}`}
                   </p>
 
-                  <p className="mt-2 whitespace-pre-wrap rounded-lg border border-line bg-paper/[0.02] px-3 py-2 text-[12.5px] leading-relaxed text-mut">
+                  <p className="num mt-2 whitespace-pre-wrap border-l-2 border-line3 pl-3 text-chico leading-relaxed text-paper">
                     {r.datos_cobro}
                   </p>
 
-                  {r.nota_admin && <p className="mt-2 text-[12.5px] text-mut">Nota: {r.nota_admin}</p>}
+                  {r.nota_admin && <p className="mt-2 text-etiqueta text-muted">Nota: {r.nota_admin}</p>}
                 </div>
 
                 <div className="shrink-0 text-right">
-                  <p className="num text-[22px] font-extrabold leading-none tight text-cy">{dinero(r.monto)}</p>
+                  <p className={`cifra text-cifra-s ${['solicitado', 'procesando'].includes(r.estado) ? 'text-flame' : 'text-paper'}`}>
+                    {dinero(r.monto)}
+                  </p>
 
                   {['solicitado', 'procesando'].includes(r.estado) && (
                     <div className="mt-3 flex flex-wrap justify-end gap-2">
@@ -143,7 +139,7 @@ export default function Retiros() {
                         Marcar pagado
                       </Button>
                       <Button
-                        variante="danger"
+                        variante="quiet"
                         tamano="sm"
                         onClick={() => setAccion({ retiro: r, estado: 'rechazado' })}
                         disabled={ocupado}
@@ -154,7 +150,7 @@ export default function Retiros() {
                   )}
                 </div>
               </div>
-            </Card>
+            </article>
           ))}
         </div>
       )}

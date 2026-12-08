@@ -4,14 +4,14 @@ import { useAuth } from '../../hooks/useAuth';
 import { supabase, mensajeDeError } from '../../lib/supabase';
 import { useDatos } from '../../hooks/useDatos';
 import { useToast } from '../../components/ui/Toast';
-import { dinero, dineroUnitario, fecha, textoPlazo, dominioDe } from '../../lib/formato';
-import { REGLAS, COMISION, TIPOS_TRABAJO } from '../../config';
+import { dinero, dineroUnitario, fecha, textoPlazo, dominioDe, tiempoRelativo } from '../../lib/formato';
+import { REGLAS, TIPOS_TRABAJO, infoModalidad } from '../../config';
 
-import { Encabezado } from '../../components/Layout';
-import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
-import { BadgeInfo } from '../../components/ui/Badge';
-import PriceDisplay from '../../components/ui/PriceDisplay';
+import Avatar from '../../components/ui/Avatar';
+import Meta from '../../components/ui/Meta';
+import FilaEnlace from '../../components/ui/FilaEnlace';
+import PriceDisplay, { DiferenciaPrecio } from '../../components/ui/PriceDisplay';
 import Modal from '../../components/ui/Modal';
 import Input, { Textarea } from '../../components/ui/Input';
 import Aviso from '../../components/ui/Aviso';
@@ -125,149 +125,131 @@ export default function DetalleTrabajo() {
 
   return (
     <>
-      <Link to="/editor/trabajos" className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-mut hover:text-paper">
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+      <Link to="/editor/trabajos" className="volver mb-3">
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         Trabajos
       </Link>
 
-      <Encabezado titulo={t.titulo} />
-
-      <div className="grid gap-4 lg:grid-cols-[1fr_340px] lg:items-start">
-        <div className="space-y-4">
-          <Card className="p-5">
-            <div className="mb-4 flex flex-wrap gap-2">
-              <BadgeInfo>{tipoEtiqueta}</BadgeInfo>
-              {t.requiere_publicacion && (
-                <BadgeInfo>Incluye publicación</BadgeInfo>
-              )}
-              {cerrado && <BadgeInfo>Ya no recibe ofertas</BadgeInfo>}
-            </div>
-
-            <h2 className="mb-3 text-[15px] font-semibold tight">Lo que pide el cliente</h2>
-            <p className="whitespace-pre-wrap text-[13.5px] leading-relaxed text-mut">{t.descripcion}</p>
-
-            {t.requiere_publicacion && t.plataformas_publicacion?.length > 0 && (
-              <div className="mt-4 rounded-xl border border-line2 bg-paper/[0.03] px-4 py-3">
-                <p className="text-[13px] font-medium">Además de entregar, publicas en sus cuentas</p>
-                <p className="mt-1 text-[12.5px] text-mut">
-                  {t.plataformas_publicacion.join(', ')}. Tendrás que pegar los links de los posts en tu entrega.
-                  Tenlo en cuenta al poner tu precio.
-                </p>
-              </div>
-            )}
-
-            {(t.url_material_fuente || t.url_referencias) && (
-              <div className="mt-4 space-y-2 border-t border-line pt-4">
-                <h3 className="text-[13px] font-medium">Material</h3>
-                {t.url_material_fuente ? (
-                  <a
-                    href={t.url_material_fuente}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block text-[13px] text-cy hover:underline"
-                  >
-                    Material en bruto · {dominioDe(t.url_material_fuente)}
-                  </a>
-                ) : (
-                  <p className="text-[13px] text-mut">
-                    El cliente no dejó link del material. Pídeselo en tu mensaje antes de comprometerte con un plazo.
-                  </p>
-                )}
-                {t.url_referencias && (
-                  <a
-                    href={t.url_referencias}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block text-[13px] text-cy hover:underline"
-                  >
-                    Referencias · {dominioDe(t.url_referencias)}
-                  </a>
-                )}
-              </div>
-            )}
-          </Card>
-
-          <Card className="p-5">
-            <h2 className="mb-3 text-[15px] font-semibold tight">Quién publica</h2>
-            <div className="flex items-center gap-3">
-              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-line bg-surf2 text-[13px] font-semibold text-mut">
-                {(cliente?.nombre || '?').slice(0, 1).toUpperCase()}
-              </div>
-              <div className="min-w-0">
-                <p className="truncate text-[14px] font-semibold">{cliente?.nombre || 'Emprendedor'}</p>
-                <p className="truncate text-[12.5px] text-mut">
-                  {[cliente?.tipo_negocio, cliente?.ciudad].filter(Boolean).join(' · ') || 'Sin datos adicionales'}
-                </p>
-              </div>
-            </div>
-          </Card>
+      <header className="mb-8 lg:mb-10">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="chip">{infoModalidad(t.modalidad).apodo}</span>
+          <span className="chip">{tipoEtiqueta}</span>
+          {cerrado && <span className="tag tag-cerrado">Ya no recibe ofertas</span>}
         </div>
+        <h1 className="mt-3 max-w-3xl text-h1 sm:text-titular">{t.titulo}</h1>
+        <Meta className="num mt-4 text-chico text-muted">
+          <span className="font-bold text-paper">
+            {t.cantidad_clips} clip{t.cantidad_clips === 1 ? '' : 's'}
+          </span>
+          <span>
+            Entrega {fecha(t.fecha_limite, { corto: true })}, {textoPlazo(t.fecha_limite).toLowerCase()}
+          </span>
+          <span>Publicado {tiempoRelativo(t.creado_en)}</span>
+          {t.requiere_publicacion && <span>Incluye publicación</span>}
+        </Meta>
+      </header>
 
-        {/* ── Panel de oferta ── */}
-        <div className="space-y-4 lg:sticky lg:top-8">
-          <Card className="p-5">
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_360px] lg:items-start lg:gap-12">
+        {/* ── Panel de oferta. En el celular va primero: es lo que vino a hacer. ── */}
+        <aside className="lg:sticky lg:top-24 lg:order-2">
+          <div className="card p-5 sm:p-6">
             <PriceDisplay
               etiqueta="El cliente paga"
               total={t.precio_total}
               cantidadClips={t.cantidad_clips}
               porClip={t.precio_por_clip}
               tamano="lg"
+              acento={!cerrado}
             />
 
-            <dl className="mt-5 space-y-2.5 border-t border-line pt-4 text-[13px]">
-              <div className="flex justify-between gap-3">
-                <dt className="text-mut">Fecha límite</dt>
-                <dd className="text-right">{fecha(t.fecha_limite)}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-mut">Plazo</dt>
-                <dd className="text-right">{textoPlazo(t.fecha_limite)}</dd>
-              </div>
-              <div className="flex justify-between gap-3">
-                <dt className="text-mut">Clips</dt>
-                <dd className="num text-right">{t.cantidad_clips}</dd>
-              </div>
-            </dl>
-
             {miPostulacion ? (
-              <div className="mt-5 rounded-xl border border-line bg-paper/[0.02] p-4">
+              <div className="mt-6 border-t border-line pt-5">
                 <div className="flex items-center justify-between gap-2">
-                  <span className="text-[13px] font-medium">Tu oferta</span>
+                  <span className="rotulo">Tu oferta</span>
                   <BadgeEstadoPostulacion estado={miPostulacion.estado} />
                 </div>
-                <p className="num mt-2 text-[22px] font-extrabold leading-none tight text-cy">
-                  {dinero(miPostulacion.precio_total)}
-                </p>
-                <p className="num mt-1 text-[12.5px] text-mut">
-                  {dineroUnitario(miPostulacion.precio_por_clip)} por clip
+                <p className="cifra mt-2 text-cifra-s text-paper">{dinero(miPostulacion.precio_total)}</p>
+                <p className="num mt-1.5 text-etiqueta text-muted">
+                  {dineroUnitario(miPostulacion.precio_por_clip)} por clip ·{' '}
+                  <DiferenciaPrecio oferta={miPostulacion.precio_total} presupuesto={t.precio_total} quien="el" />
                 </p>
                 {miPostulacion.estado === 'pendiente' && (
-                  <p className="mt-3 text-[12.5px] leading-relaxed text-mut">
-                    Expira {fecha(miPostulacion.expira_en)} si el cliente no responde. Se permite una sola
-                    oferta por trabajo, así que no puedes cambiarla.
+                  <p className="mt-4 text-etiqueta leading-relaxed text-muted">
+                    Vence {fecha(miPostulacion.expira_en)} si el cliente no responde. Es una sola oferta por
+                    trabajo, así que no se puede cambiar.
                   </p>
                 )}
               </div>
             ) : cerrado ? (
-              <Aviso tipo="info" className="mt-5">
-                Este trabajo ya no recibe ofertas.
-              </Aviso>
+              <p className="mt-6 border-t border-line pt-5 text-chico text-muted">Este trabajo ya no recibe ofertas.</p>
             ) : (
-              <div className="mt-5 space-y-2">
-                <Button className="w-full" onClick={() => abrirOferta('aceptar')}>
+              <div className="mt-6 space-y-2">
+                <Button tamano="lg" className="w-full" onClick={() => abrirOferta('aceptar')}>
                   Aceptar precio
                 </Button>
-                <Button variante="ghost" className="w-full" onClick={() => abrirOferta('contraoferta')}>
-                  Hacer contraoferta
+                <Button variante="ghost" tamano="lg" className="w-full" onClick={() => abrirOferta('contraoferta')}>
+                  Poner mi precio
                 </Button>
-                <p className="pt-1 text-center text-[12px] leading-relaxed text-mut">
-                  Una oferta por trabajo. Expira a las {REGLAS.HORAS_EXPIRACION_OFERTA} horas si no te responden.
+                <p className="pt-2 text-etiqueta leading-relaxed text-muted">
+                  Una oferta por trabajo. Vence a las {REGLAS.HORAS_EXPIRACION_OFERTA} horas si no te responden.
                 </p>
               </div>
             )}
-          </Card>
+          </div>
+        </aside>
+
+        <div className="min-w-0 space-y-12 lg:order-1">
+          <section aria-labelledby="pide">
+            <h2 id="pide" className="mb-3 text-h2">
+              Lo que pide
+            </h2>
+            <p className="max-w-[60ch] whitespace-pre-wrap text-cuerpo leading-relaxed text-muted">{t.descripcion}</p>
+
+            {t.requiere_publicacion && t.plataformas_publicacion?.length > 0 && (
+              <div className="mt-6 border-l-2 border-paper pl-4">
+                <p className="text-chico font-bold">Además de entregar, publicas en sus cuentas</p>
+                <p className="mt-1 text-chico text-muted">
+                  {t.plataformas_publicacion.join(', ')}. Vas a pegar los links de los posts en tu entrega. Cuéntalo
+                  en tu precio.
+                </p>
+              </div>
+            )}
+          </section>
+
+          <section aria-labelledby="material">
+            <h2 id="material" className="mb-3 text-h2">
+              Material
+            </h2>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {t.url_material_fuente ? (
+                <FilaEnlace href={t.url_material_fuente} titulo="Material en bruto" detalle={dominioDe(t.url_material_fuente)} />
+              ) : (
+                <p className="border border-dashed border-line2 px-4 py-3 text-chico text-muted">
+                  No dejó link del material. Pídeselo en tu mensaje antes de comprometerte con un plazo.
+                </p>
+              )}
+              {t.url_referencias && (
+                <FilaEnlace href={t.url_referencias} titulo="Referencias" detalle={dominioDe(t.url_referencias)} />
+              )}
+            </div>
+          </section>
+
+          <section aria-labelledby="quien" className="border-t border-line pt-6">
+            <p id="quien" className="rotulo mb-3">
+              Quién publica
+            </p>
+            <div className="flex items-center gap-3">
+              <Avatar url={cliente?.foto_url} nombre={cliente?.nombre} tamano="ml" />
+              <div className="min-w-0">
+                <p className="truncate text-cuerpo font-bold">{cliente?.nombre || 'Emprendedor'}</p>
+                <p className="truncate text-etiqueta text-muted">
+                  {[cliente?.tipo_negocio, cliente?.ciudad].filter(Boolean).join(' · ') || 'Sin datos adicionales'}
+                </p>
+              </div>
+            </div>
+          </section>
         </div>
       </div>
 
@@ -275,16 +257,14 @@ export default function DetalleTrabajo() {
       <Modal
         abierto={modal === 'aceptar'}
         onCerrar={() => setModal(null)}
-        titulo="Aceptar el precio publicado"
+        titulo="Aceptar el precio"
         descripcion="Te postulas al precio que puso el cliente."
       >
-        <div className="space-y-4">
-          <div className="rounded-xl border border-line bg-paper/[0.02] px-4 py-4">
-            <p className="text-[12.5px] text-mut">Si te eligen cobrarás</p>
-            <p className="num mt-1.5 text-[32px] font-extrabold leading-none tight text-cy">
-              {dinero(t.precio_total)}
-            </p>
-            <p className="num mt-1.5 text-[13px] text-mut">
+        <div className="space-y-5">
+          <div className="border-b border-line pb-5">
+            <p className="rotulo">Si te eligen cobras</p>
+            <p className="cifra mt-2 text-cifra-m text-flame">{dinero(t.precio_total)}</p>
+            <p className="num mt-2 text-chico text-muted">
               {dineroUnitario(t.precio_por_clip)} × {t.cantidad_clips} clips
             </p>
           </div>
@@ -308,7 +288,7 @@ export default function DetalleTrabajo() {
             value={plazo}
             onChange={(e) => setPlazo(e.target.value)}
             placeholder="2"
-            ayuda="Opcional. Un plazo corto es lo que más te diferencia cuando el precio es el mismo."
+            ayuda="Opcional. Si el precio es el mismo, el plazo corto es lo que más te diferencia."
           />
 
           {error && <Aviso tipo="error">{error}</Aviso>}
@@ -324,14 +304,14 @@ export default function DetalleTrabajo() {
         </div>
       </Modal>
 
-      {/* ── Contraoferta con previsualización en vivo ── */}
+      {/* ── Contraoferta con el marcador contra la línea ── */}
       <Modal
         abierto={modal === 'contraoferta'}
         onCerrar={() => setModal(null)}
-        titulo="Hacer contraoferta"
-        descripcion="Pon tu precio por clip. Te mostramos cuánto cobrarías en total."
+        titulo="Poner mi precio"
+        descripcion="Escribe tu precio por clip. Ves en vivo dónde cae tu total contra lo que publicó el cliente."
       >
-        <div className="space-y-4">
+        <div className="space-y-5">
           <Input
             etiqueta="Tu precio por clip"
             type="number"
@@ -345,34 +325,22 @@ export default function DetalleTrabajo() {
             ayuda={`El cliente publicó ${dineroUnitario(t.precio_por_clip)} por clip.`}
           />
 
-          {/* El bloque que se actualiza mientras escribe. Es el corazón de la
-              mecánica: pensar por clip, decidir por total. */}
-          <div
-            className="rounded-xl border border-line bg-paper/[0.02] px-4 py-4"
-            aria-live="polite"
-          >
+          {/* Pensar por clip, decidir por total: el total aparece una vez
+              (no se anima con cada tecla) y el marcador se desliza. */}
+          <div aria-live="polite">
             {precioNum > 0 ? (
-              <>
-                <p className="text-[12.5px] text-mut">Si aceptan tu oferta cobrarás</p>
-                <p className="num mt-1.5 text-[32px] font-extrabold leading-none tight text-cy">
-                  {dinero(totalContra)}
-                </p>
-                <p className="num mt-1.5 text-[13px] text-mut">
+              <div className="rise">
+                <p className="rotulo">Si aceptan tu oferta cobras</p>
+                <p className="cifra mt-2 text-cifra-m text-paper">{dinero(totalContra)}</p>
+                <p className="num mt-2 text-chico text-muted">
                   {dineroUnitario(precioNum)} × {t.cantidad_clips} clips
                 </p>
-                {totalContra > Number(t.precio_total) && (
-                  <p className="num mt-3 text-[12.5px] text-ambar">
-                    Estás pidiendo {dinero(totalContra - Number(t.precio_total))} más que su presupuesto.
-                  </p>
-                )}
-                {totalContra < Number(t.precio_total) && (
-                  <p className="num mt-3 text-[12.5px] text-verde">
-                    Estás pidiendo {dinero(Number(t.precio_total) - totalContra)} menos que su presupuesto.
-                  </p>
-                )}
-              </>
+                <MarcadorContraoferta total={totalContra} presupuesto={Number(t.precio_total)} />
+              </div>
             ) : (
-              <p className="text-[13px] text-mut">Escribe tu precio y aquí ves cuánto cobrarías en total.</p>
+              <p className="border border-dashed border-line2 px-4 py-4 text-chico text-muted">
+                Escribe tu precio y aquí ves cuánto cobrarías y dónde cae contra el presupuesto.
+              </p>
             )}
           </div>
 
@@ -397,9 +365,9 @@ export default function DetalleTrabajo() {
             placeholder="2"
           />
 
-          <Aviso tipo="info">
-            Solo puedes ofertar una vez en cada trabajo. Piensa bien tu número antes de enviarlo.
-          </Aviso>
+          <p className="text-etiqueta text-muted">
+            Es una sola oferta por trabajo. Piensa bien tu número antes de enviarlo.
+          </p>
 
           {error && <Aviso tipo="error">{error}</Aviso>}
 
@@ -408,7 +376,7 @@ export default function DetalleTrabajo() {
               Cancelar
             </Button>
             <Button className="flex-1" cargando={enviando} onClick={() => enviarOferta('contraoferta')}>
-              Enviar contraoferta
+              Enviar oferta
             </Button>
           </div>
         </div>
@@ -445,5 +413,45 @@ export default function DetalleTrabajo() {
         </div>
       </Modal>
     </>
+  );
+}
+
+/* ══════════════════════════════════════════════════════════════
+   El marcador. Una pista con el presupuesto clavado al medio en
+   naranja y tu total como una marca que se desliza: a la izquierda
+   cobras menos que lo publicado, a la derecha más. Cubre de la
+   mitad al doble del presupuesto; fuera de eso, queda en el borde.
+   Solo se mueve con transform.
+   ══════════════════════════════════════════════════════════════ */
+function MarcadorContraoferta({ total, presupuesto }) {
+  const razon = presupuesto > 0 ? total / presupuesto : 1;
+  // 0.5× → 0%, 1× → 50%, 1.5× o más → 100%
+  const pos = Math.min(100, Math.max(0, (razon - 0.5) * 100));
+
+  return (
+    <div className="mt-6">
+      <div className="relative h-10">
+        {/* La pista */}
+        <div className="absolute inset-x-0 top-1/2 h-0.5 -translate-y-1/2 bg-paper/25" aria-hidden="true" />
+        {/* El presupuesto: la referencia */}
+        <div className="absolute left-1/2 top-0 h-full w-0.5 -translate-x-1/2 bg-flame" aria-hidden="true" />
+        {/* Tu total: el ancho completo se traslada, así el % es del ancho de la pista */}
+        <div
+          className="absolute inset-0 transition-transform duration-[320ms] ease-salida motion-reduce:transition-none"
+          style={{ transform: `translateX(${pos - 50}%)` }}
+          aria-hidden="true"
+        >
+          <div className="absolute left-1/2 top-1/2 h-[18px] w-[18px] -translate-x-1/2 -translate-y-1/2 rotate-45 border-[3px] border-ink2 bg-paper" />
+        </div>
+      </div>
+      <div className="mt-1 flex justify-between text-micro text-muted">
+        <span>Más barato</span>
+        <span className="font-bold text-flame">Presupuesto {dinero(presupuesto)}</span>
+        <span>Más caro</span>
+      </div>
+      <p className="mt-3">
+        <DiferenciaPrecio oferta={total} presupuesto={presupuesto} quien="el" />
+      </p>
+    </div>
   );
 }

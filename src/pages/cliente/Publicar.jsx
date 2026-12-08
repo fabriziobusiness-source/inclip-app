@@ -3,10 +3,11 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { supabase, mensajeDeError } from '../../lib/supabase';
 import { useToast } from '../../components/ui/Toast';
-import { TIPOS_TRABAJO, PLATAFORMAS_PUBLICACION, REGLAS, MODALIDADES } from '../../config';
+import { TIPOS_TRABAJO, PLATAFORMAS_PUBLICACION, REGLAS, MODALIDADES, infoModalidad } from '../../config';
 import { dinero, dineroUnitario, normalizarUrl } from '../../lib/formato';
 import { Encabezado } from '../../components/Layout';
-import Card from '../../components/ui/Card';
+import Meta from '../../components/ui/Meta';
+import { LineaReferencia } from '../../components/ui/PriceDisplay';
 import Button from '../../components/ui/Button';
 import Input, { Textarea, Select, Checkbox } from '../../components/ui/Input';
 import Aviso from '../../components/ui/Aviso';
@@ -130,13 +131,16 @@ export default function Publicar() {
         bajada="Di cuánto pagas por todo el proyecto. Los editores aceptan tu precio o te contraofertan, y tú eliges."
       />
 
-      <form onSubmit={enviar} className="grid gap-4 lg:grid-cols-[1fr_320px] lg:items-start" noValidate>
-        <div className="space-y-4">
+      <form onSubmit={enviar} className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_340px] lg:items-start lg:gap-12" noValidate>
+        <div className="min-w-0 space-y-10">
           {/* ── Modalidad ──
               Va primero porque cambia todo lo demás: quién ve el trabajo,
               qué precio es razonable y qué plazo tiene sentido pedir. */}
-          <Card className="space-y-4 p-5">
-            <h2 className="text-[15px] font-semibold tight">Qué tipo de trabajo es</h2>
+          <section className="space-y-5 border-t border-line pt-6">
+            <h2 className="flex items-baseline gap-3 text-h2">
+              <span className="num text-chico font-bold text-muted">01</span>
+              Qué tipo de trabajo es
+            </h2>
 
             <div className="grid gap-2 sm:grid-cols-2">
               {MODALIDADES.map((m) => {
@@ -147,17 +151,15 @@ export default function Publicar() {
                     type="button"
                     onClick={() => setF((p) => ({ ...p, modalidad: m.valor }))}
                     aria-pressed={activa}
-                    className={`border p-4 text-left transition-colors ${
-                      activa
-                        ? 'border-flame bg-flame/[0.08]'
-                        : 'border-line2 hover:border-flame/50'
+                    className={`border p-4 text-left transition-colors duration-[140ms] ${
+                      activa ? 'border-paper bg-ink3' : 'border-line2 hover:border-line3'
                     }`}
                   >
-                    <span className={`block text-[14px] font-bold ${activa ? 'text-flame' : 'text-paper'}`}>
+                    <span className="block text-h3 font-black">
                       {m.etiqueta}
                     </span>
-                    <span className="mt-1 block text-[12.5px] text-muted">{m.resumen}</span>
-                    <span className="mt-2 block text-[12.5px] leading-relaxed text-muted">
+                    <span className="mt-1 block text-etiqueta text-muted">{m.resumen}</span>
+                    <span className="mt-2 block text-etiqueta leading-relaxed text-muted">
                       {m.paraCliente}
                     </span>
                   </button>
@@ -165,14 +167,17 @@ export default function Publicar() {
               })}
             </div>
 
-            <p className="text-[12.5px] leading-relaxed text-muted">
+            <p className="max-w-[60ch] text-etiqueta leading-relaxed text-muted">
               Solo lo ven los editores que trabajan esa modalidad. Elegir la que no es te deja sin ofertas.
             </p>
-          </Card>
+          </section>
 
           {/* ── Qué necesitas ── */}
-          <Card className="space-y-4 p-5">
-            <h2 className="text-[15px] font-semibold tight">Qué necesitas</h2>
+          <section className="space-y-5 border-t border-line pt-6">
+            <h2 className="flex items-baseline gap-3 text-h2">
+              <span className="num text-chico font-bold text-muted">02</span>
+              Qué necesitas
+            </h2>
 
             <Input
               etiqueta="Título"
@@ -206,11 +211,14 @@ export default function Publicar() {
                 ayuda={`Los editores suelen entregar en ${REGLAS.PLAZO_ENTREGA_HORAS} horas.`}
               />
             </div>
-          </Card>
+          </section>
 
           {/* ── Precio ── */}
-          <Card className="space-y-4 p-5">
-            <h2 className="text-[15px] font-semibold tight">Cuánto pagas</h2>
+          <section className="space-y-5 border-t border-line pt-6">
+            <h2 className="flex items-baseline gap-3 text-h2">
+              <span className="num text-chico font-bold text-muted">03</span>
+              Cuánto pagas
+            </h2>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <Input
@@ -237,32 +245,30 @@ export default function Publicar() {
               />
             </div>
 
-            {/* Cálculo en vivo: el número por clip aparece mientras escribe. */}
-            <div
-              className="rounded-xl border border-line bg-paper/[0.02] px-4 py-4"
-              aria-live="polite"
-            >
+            {/* Cálculo en vivo: mientras escribe, ve la línea que van a ver
+                todas las ofertas. Aparece una vez; no se anima con cada tecla. */}
+            <div aria-live="polite">
               {porClip ? (
-                <>
-                  <p className="num text-[30px] font-extrabold leading-none tight text-cy">{dinero(total)}</p>
-                  <p className="num mt-1.5 text-[13px] text-mut">
-                    {dineroUnitario(Math.round(porClip * 100) / 100)} por clip · {cantidad} clips
+                <div className="rise">
+                  <LineaReferencia total={total} porClip={Math.round(porClip * 100) / 100} />
+                  <p className="mt-3 max-w-[60ch] text-etiqueta leading-relaxed text-muted">
+                    Esta es tu línea. Cada oferta se va a ver arriba (más cara) o abajo (más barata) de ella.
                   </p>
-                  <p className="mt-3 text-[12.5px] leading-relaxed text-mut">
-                    Así lo verá el editor. El número grande es lo que mira primero.
-                  </p>
-                </>
+                </div>
               ) : (
-                <p className="text-[13px] text-mut">
-                  Escribe la cantidad y el total, y aquí te mostramos cuánto sale cada clip.
+                <p className="border border-dashed border-line2 px-4 py-4 text-etiqueta text-muted">
+                  Escribe la cantidad y el total, y aquí ves tu línea de presupuesto y cuánto sale cada clip.
                 </p>
               )}
             </div>
-          </Card>
+          </section>
 
           {/* ── Publicación en cuentas del editor ── */}
-          <Card className="space-y-4 p-5">
-            <h2 className="text-[15px] font-semibold tight">Publicación</h2>
+          <section className="space-y-5 border-t border-line pt-6">
+            <h2 className="flex items-baseline gap-3 text-h2">
+              <span className="num text-chico font-bold text-muted">04</span>
+              Publicación
+            </h2>
 
             <Checkbox
               etiqueta="¿Quieres que el editor también publique los clips en sus propias cuentas?"
@@ -273,7 +279,7 @@ export default function Publicar() {
 
             {f.requiere_publicacion && (
               <div className="rise">
-                <p className="mb-2 text-[13px] font-medium">¿En cuáles?</p>
+                <p className="mb-2 text-etiqueta font-bold">¿En cuáles?</p>
                 <div className="flex flex-wrap gap-2">
                   {PLATAFORMAS_PUBLICACION.map((p) => {
                     const activa = f.plataformas_publicacion.includes(p);
@@ -283,10 +289,8 @@ export default function Publicar() {
                         type="button"
                         onClick={() => togglePlataforma(p)}
                         aria-pressed={activa}
-                        className={`rounded-full border px-3.5 py-1.5 text-[13px] transition-colors ${
-                          activa
-                            ? 'border-cy/45 bg-cy/[0.09] text-cy'
-                            : 'border-line bg-paper/[0.02] text-mut hover:border-line2 hover:text-paper'
+                        className={`min-h-[40px] border px-3.5 text-etiqueta font-bold transition-colors duration-[140ms] ${
+                          activa ? 'border-paper bg-paper text-ink' : 'border-line2 text-muted hover:border-line3 hover:text-paper'
                         }`}
                       >
                         {p}
@@ -294,17 +298,20 @@ export default function Publicar() {
                     );
                   })}
                 </div>
-                <p className="mt-3 text-[12.5px] leading-relaxed text-mut">
+                <p className="mt-3 max-w-[60ch] text-etiqueta leading-relaxed text-muted">
                   Este trabajo llevará un badge de <strong className="text-paper">Incluye publicación</strong>. Cambia
                   el alcance, así que el editor debe verlo antes de ofertar.
                 </p>
               </div>
             )}
-          </Card>
+          </section>
 
           {/* ── Material ── */}
-          <Card className="space-y-4 p-5">
-            <h2 className="text-[15px] font-semibold tight">Material</h2>
+          <section className="space-y-5 border-t border-line pt-6">
+            <h2 className="flex items-baseline gap-3 text-h2">
+              <span className="num text-chico font-bold text-muted">05</span>
+              Material
+            </h2>
             {/* FUTURO: migrar a hosting de video propio. Hoy se guarda el link,
                 no los archivos: alojar video es el costo más alto de la app. */}
             <Input
@@ -321,44 +328,49 @@ export default function Publicar() {
               placeholder="Un video de ejemplo del estilo que buscas"
               ayuda="Opcional, pero es lo que más reduce los ajustes."
             />
-          </Card>
+          </section>
         </div>
 
-        {/* ── Resumen pegajoso ── */}
-        <div className="lg:sticky lg:top-8">
-          <Card className="space-y-4 p-5">
-            <h2 className="text-[15px] font-semibold tight">Antes de publicar</h2>
-            <ul className="space-y-2 text-[13px] text-mut">
-              <li className="flex gap-2">
-                <span className="text-cy" aria-hidden="true">·</span>
-                Las ofertas expiran a las {REGLAS.HORAS_EXPIRACION_OFERTA} horas si no respondes.
-              </li>
-              <li className="flex gap-2">
-                <span className="text-cy" aria-hidden="true">·</span>
-                Cada editor puede ofertar una sola vez.
-              </li>
-              <li className="flex gap-2">
-                <span className="text-cy" aria-hidden="true">·</span>
-                Al aceptar una oferta, ese precio queda congelado.
-              </li>
-              <li className="flex gap-2">
-                <span className="text-cy" aria-hidden="true">·</span>
-                Tienes {REGLAS.RONDAS_AJUSTE} ronda de ajustes sobre la entrega.
-              </li>
-              <li className="flex gap-2">
-                <span className="text-cy" aria-hidden="true">·</span>
-                Puedes cerrar el trabajo sin elegir a nadie.
-              </li>
-            </ul>
+        {/* ── Vista previa y reglas, pegajoso ── */}
+        <aside className="space-y-6 lg:sticky lg:top-24">
+          <div>
+            <p className="rotulo mb-2">Así lo ven los editores</p>
+            <div className="border border-line2 bg-ink2 p-5">
+              <p className={`cifra text-cifra-m ${total ? 'text-flame' : 'text-muted'}`}>{total ? dinero(total) : 'Bs -'}</p>
+              <p className="num mt-2 text-micro text-muted">
+                {porClip ? `${dineroUnitario(Math.round(porClip * 100) / 100)} por clip` : 'Precio por clip'}
+              </p>
+              <p className={`mt-4 line-clamp-2 text-cuerpo font-bold ${f.titulo.trim() ? '' : 'text-muted'}`}>
+                {f.titulo.trim() || 'El título de tu trabajo'}
+              </p>
+              <Meta className="num mt-1 text-etiqueta text-muted">
+                <span>
+                  {cantidad || 0} clip{cantidad === 1 ? '' : 's'}
+                </span>
+                <span>{infoModalidad(f.modalidad).apodo}</span>
+                <span>{TIPOS_TRABAJO.find((x) => x.valor === f.tipo)?.etiqueta}</span>
+                {f.requiere_publicacion && <span>Incluye publicación</span>}
+              </Meta>
+            </div>
+          </div>
 
-            {error && <Aviso tipo="error">{error}</Aviso>}
+          <ul className="space-y-2 border-t border-line pt-5 text-etiqueta text-muted">
+            <li>Las ofertas vencen a las {REGLAS.HORAS_EXPIRACION_OFERTA} horas si no respondes.</li>
+            <li>Cada editor oferta una sola vez.</li>
+            <li>Al aceptar una oferta, ese precio queda congelado.</li>
+            <li>Tienes {REGLAS.RONDAS_AJUSTE} ronda de ajustes sobre la entrega.</li>
+            <li>Puedes cerrar el trabajo sin elegir a nadie.</li>
+          </ul>
 
-            <Button type="submit" cargando={enviando} className="w-full">
+          {error && <Aviso tipo="error">{error}</Aviso>}
+
+          <div>
+            <Button type="submit" tamano="lg" cargando={enviando} className="w-full">
               Publicar trabajo
             </Button>
-            <p className="text-center text-[12px] text-mut">Publicar es gratis. Pagas cuando aceptas una oferta.</p>
-          </Card>
-        </div>
+            <p className="mt-2 text-micro text-muted">Publicar es gratis. Pagas cuando aceptas una oferta.</p>
+          </div>
+        </aside>
       </form>
     </>
   );

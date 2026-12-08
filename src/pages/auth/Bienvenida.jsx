@@ -86,7 +86,7 @@ export default function Bienvenida() {
 
         {!rolPreseleccionado && (
           <fieldset>
-            <legend className="mb-2 text-[13px] font-medium text-paper">¿Qué vienes a hacer?</legend>
+            <legend className="mb-2 text-etiqueta font-bold text-paper">¿Qué vienes a hacer?</legend>
             <div className="grid gap-2">
               {[
                 { valor: 'cliente', titulo: 'Necesito clips', detalle: 'Publico trabajos y recibo ofertas' },
@@ -94,8 +94,8 @@ export default function Bienvenida() {
               ].map((o) => (
                 <label
                   key={o.valor}
-                  className={`flex cursor-pointer items-start gap-3 rounded-xl border p-4 transition-colors ${
-                    rol === o.valor ? 'border-cy/50 bg-cy/[0.06]' : 'border-line bg-paper/[0.02] hover:border-line2'
+                  className={`flex cursor-pointer items-start gap-3 border p-4 transition-colors duration-[140ms] ${
+                    rol === o.valor ? 'border-paper bg-ink3' : 'border-line2 hover:border-line3'
                   }`}
                 >
                   <input
@@ -104,11 +104,11 @@ export default function Bienvenida() {
                     value={o.valor}
                     checked={rol === o.valor}
                     onChange={() => setRol(o.valor)}
-                    className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-cy"
+                    className="mt-0.5 h-[18px] w-[18px] shrink-0 accent-flame"
                   />
                   <span>
-                    <span className="block text-[14px] font-medium">{o.titulo}</span>
-                    <span className="mt-0.5 block text-[12.5px] text-mut">{o.detalle}</span>
+                    <span className="block text-cuerpo font-bold">{o.titulo}</span>
+                    <span className="mt-0.5 block text-etiqueta text-muted">{o.detalle}</span>
                   </span>
                 </label>
               ))}
@@ -117,9 +117,9 @@ export default function Bienvenida() {
         )}
 
         {rolPreseleccionado && (
-          <p className="text-[12.5px] text-mut">
+          <p className="text-etiqueta text-muted">
             Entras como{' '}
-            <strong className="font-medium text-paper">
+            <strong className="font-bold text-paper">
               {perfil?.rol === 'editor' ? 'editor' : 'emprendedor'}
             </strong>
             . Si no es lo que querías, escríbenos antes de publicar u ofertar.
@@ -128,7 +128,7 @@ export default function Bienvenida() {
 
         {error && <Aviso tipo="error">{error}</Aviso>}
 
-        <Button type="submit" cargando={enviando} className="w-full">
+        <Button type="submit" tamano="lg" cargando={enviando} className="w-full">
           Entrar
         </Button>
       </form>

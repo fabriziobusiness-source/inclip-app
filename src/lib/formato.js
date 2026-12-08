@@ -95,3 +95,17 @@ export function dominioDe(url) {
     return url;
   }
 }
+
+/** Miniatura de un link de YouTube (watch, shorts o youtu.be), sin API. null si no es YouTube. */
+export function miniaturaYoutube(url) {
+  try {
+    const u = new URL(url);
+    const host = u.hostname.replace(/^www\.|^m\./, '');
+    let id = null;
+    if (host === 'youtu.be') id = u.pathname.slice(1);
+    else if (host === 'youtube.com') id = u.searchParams.get('v') || u.pathname.match(/^\/(?:shorts|embed)\/([^/?]+)/)?.[1];
+    return id && /^[\w-]{6,20}$/.test(id) ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : null;
+  } catch {
+    return null;
+  }
+}

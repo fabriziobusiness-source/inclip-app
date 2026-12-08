@@ -5,9 +5,8 @@
    de IA y hacía que Inclip pareciera una startup de IA más en vez de un mercado
    donde circula dinero.
 
-   Los nombres viejos siguen definidos como alias para que las clases ya escritas
-   en src/ no se rompan, pero apuntan a los valores nuevos. Cuando toques un
-   archivo, cambia sus clases al nombre nuevo. Los alias se borran al final. */
+   Los alias de la paleta vieja (base, surf, mut, cy, vi, ok, warn, bad) ya no
+   tienen usos y se borraron. Usa solo los nombres de abajo. */
 
 export default {
   content: ['./index.html', './src/**/*.{js,jsx}'],
@@ -36,39 +35,55 @@ export default {
               cancelación, fallo de subida. Nunca decorativo. ── */
         rojo:  '#F87171',   // 7.2:1 sobre ink
 
-        /* ── Alias heredados. No usar en código nuevo. ── */
-        base:  '#0B0907',   // → ink
-        surf:  '#131110',   // → ink2
-        surf2: '#1C1917',   // → ink3
-        mut:   '#A39D98',   // → muted
-        cy:    '#FF5A1F',   // → flame  (era cian)
-        vi:    '#A39D98',   // → muted  (era violeta; el sistema nuevo no tiene segundo acento)
-        ok:    '#4ADE80',   // → verde
-        warn:  '#FBBF24',   // → ambar
-        bad:   '#F87171',   // → rojo
+        /* ── Reglas finas: divisores, controles, regla fuerte ── */
+        line:  'rgba(247,245,243,0.09)',
+        line2: 'rgba(247,245,243,0.18)',
+        line3: 'rgba(247,245,243,0.32)',
       },
 
       borderColor: {
         line:  'rgba(247,245,243,0.09)',   // divisores
         line2: 'rgba(247,245,243,0.18)',   // bordes de control
+        line3: 'rgba(247,245,243,0.32)',   // borde en hover, regla fuerte
       },
 
-      /* Radio de 4px en todo. Los chips de estado son pastilla y para eso
-         ya existe rounded-full. Las esquinas de 16px o más son la firma del
-         SaaS de IA; 4px lee comercial, que es lo que Inclip es.
-         Las escalas grandes se aplastan a 4px a propósito, para que las
-         24 clases rounded-xl/2xl que ya existen queden correctas solas. */
+      /* Mesa de cotizaciones: esquinas rectas. Paneles y filas en 0,
+         controles en 2px. `full` queda solo para avatares y puntos.
+         Las escalas viejas (lg, xl, 2xl) se aplastan a 2px a propósito,
+         para que las clases que ya existen queden dentro del sistema. */
       borderRadius: {
-        DEFAULT: '4px',
+        none: '0',
+        DEFAULT: '2px',
         sm: '2px',
-        md: '4px',
-        lg: '4px',
-        xl: '4px',
-        '2xl': '4px',
-        '3xl': '4px',
+        md: '2px',
+        lg: '2px',
+        xl: '2px',
+        '2xl': '2px',
+        '3xl': '2px',
+        full: '9999px',
       },
 
-      maxWidth: { content: '1240px' },
+      /* Escala de la app. Fija en rem: en una herramienta un título que se
+         encoge con la ventana se lee peor, no mejor. Las cifras son aparte:
+         son el protagonista y van a escala de cartel. */
+      fontSize: {
+        micro:    ['0.75rem',   { lineHeight: '1.35' }],          // 12  meta, fechas
+        etiqueta: ['0.8125rem', { lineHeight: '1.4' }],           // 13  rótulos, cabeceras de columna
+        chico:    ['0.875rem',  { lineHeight: '1.5' }],           // 14  texto secundario, celdas
+        cuerpo:   ['1rem',      { lineHeight: '1.55' }],          // 16  texto
+        h3:       ['1.125rem',  { lineHeight: '1.3' }],           // 18  título de panel
+        h2:       ['1.375rem',  { lineHeight: '1.2' }],           // 22  título de sección
+        h1:       ['1.75rem',   { lineHeight: '1.1' }],           // 28  título de página
+        titular:  ['2.5rem',    { lineHeight: '1.02' }],          // 40  título de página desde sm
+        'cifra-s': ['1.5rem',   { lineHeight: '1' }],             // 24  total en filas (móvil)
+        'cifra-f': ['2rem',     { lineHeight: '1' }],             // 32  total en filas (escritorio)
+        'cifra-m': ['2.5rem',   { lineHeight: '0.95' }],          // 40  total protagonista
+        'cifra-l': ['3.5rem',   { lineHeight: '0.92' }],          // 56  cifra de pantalla
+        'cifra-xl': ['4.5rem',  { lineHeight: '0.9' }],           // 72  el saldo, el 404
+        display:  ['clamp(2.25rem, 6vw, 3.5rem)', { lineHeight: '1' }], // pantallas de entrada
+      },
+
+      maxWidth: { content: '1280px' },
 
       fontFamily: {
         sans: ['Satoshi', 'ui-sans-serif', 'system-ui', '-apple-system', 'Segoe UI', 'Roboto', 'sans-serif'],

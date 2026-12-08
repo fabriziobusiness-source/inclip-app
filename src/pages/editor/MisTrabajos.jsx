@@ -6,9 +6,9 @@ import { useDatos } from '../../hooks/useDatos';
 import { dinero, dineroUnitario, fecha, textoPlazo, diasRestantes } from '../../lib/formato';
 import { infoEstadoTrabajo, ESTADOS_ACTIVOS } from '../../lib/estados';
 import { Encabezado } from '../../components/Layout';
-import Card from '../../components/ui/Card';
+import Meta from '../../components/ui/Meta';
 import Button from '../../components/ui/Button';
-import { BadgeInfo, BadgeEstadoTrabajo } from '../../components/ui/Badge';
+import { BadgeEstadoTrabajo } from '../../components/ui/Badge';
 import EmptyState from '../../components/ui/EmptyState';
 import Aviso from '../../components/ui/Aviso';
 import { SkeletonFilas } from '../../components/ui/Skeleton';
@@ -42,77 +42,76 @@ export default function MisTrabajos() {
       .slice(-1)[0];
 
     return (
-      <Card className="p-4">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0 flex-1">
-            <div className="mb-2 flex flex-wrap items-center gap-2">
-              <BadgeEstadoTrabajo estado={t.estado} />
-              {t.requiere_publicacion && (
-                <BadgeInfo>Incluye publicación</BadgeInfo>
-              )}
-            </div>
+      <article className="fila grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 gap-y-4 px-3 py-5 sm:px-4">
+        <div className="min-w-0">
+          <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+            <BadgeEstadoTrabajo estado={t.estado} vista="editor" />
+            <span className="text-etiqueta text-muted">{info.descripcionEditor}</span>
+          </div>
 
-            <h3 className="truncate text-[15px] font-semibold tight">{t.titulo}</h3>
-            <p className="mt-1 text-[12.5px] text-mut">
-              {t.perfiles?.nombre || 'Cliente'} · {info.descripcionEditor}
-            </p>
-
+          <h3 className="truncate text-cuerpo font-bold">{t.titulo}</h3>
+          <Meta className="num mt-1 text-etiqueta text-muted">
+            <span>{t.perfiles?.nombre || 'Cliente'}</span>
+            <span>
+              {t.cantidad_clips} clip{t.cantidad_clips === 1 ? '' : 's'}
+            </span>
+            {t.requiere_publicacion && <span>Incluye publicación</span>}
             {ESTADOS_ACTIVOS.includes(t.estado) && (
-              <p className={`mt-1.5 text-[12.5px] ${urgente ? 'text-flame' : 'text-mut'}`}>
-                {textoPlazo(t.fecha_limite)} · entrega {fecha(t.fecha_limite, { corto: true })}
-              </p>
+              <span className={urgente ? 'font-bold text-flame' : ''}>
+                {textoPlazo(t.fecha_limite)}, entrega {fecha(t.fecha_limite, { corto: true })}
+              </span>
             )}
+          </Meta>
 
-            {t.estado === 'en_ajustes' && ultimaRevision && (
-              <p className="mt-2.5 rounded-lg border border-flame/30 bg-flame/[0.07] px-3 py-2 text-[12.5px] leading-relaxed text-mut">
-                <strong className="text-paper">Te pidieron: </strong>
-                {ultimaRevision.comentario}
-              </p>
-            )}
-          </div>
-
-          <div className="shrink-0 text-right">
-            <p className="num text-[22px] font-extrabold leading-none tight text-cy">
-              {dinero(t.precio_acordado || t.precio_total)}
+          {t.estado === 'en_ajustes' && ultimaRevision && (
+            <p className="mt-3 max-w-[65ch] border-l-2 border-flame pl-3 text-chico leading-relaxed text-muted">
+              <strong className="font-bold text-paper">Te pidieron: </strong>
+              {ultimaRevision.comentario}
             </p>
-            <p className="num mt-1 text-[12px] text-mut">
-              {dineroUnitario(t.precio_acordado_clip || t.precio_por_clip)} por clip
-            </p>
-            {t.comision_monto > 0 && (
-              <p className="num mt-1 text-[11.5px] text-mut">
-                Recibes {dinero(t.monto_editor)} tras comisión
-              </p>
-            )}
-            {Number(t.comision_monto) === 0 && t.precio_acordado && (
-              <p className="mt-1 text-[11.5px] text-paper">Sin comisión</p>
-            )}
+          )}
 
-            <div className="mt-3 flex flex-wrap justify-end gap-2">
-              {['asignado', 'en_progreso', 'en_ajustes'].includes(t.estado) && (
-                <Button tamano="sm" to={`/editor/entregar/${t.id}`}>
-                  {t.estado === 'en_ajustes' ? 'Volver a entregar' : 'Entregar'}
-                </Button>
-              )}
-              {t.estado === 'completado' && !yaCalifique && (
-                <Button variante="ghost" tamano="sm" onClick={() => setCalificando(t)}>
-                  Calificar cliente
-                </Button>
-              )}
-            </div>
-          </div>
+          {t.url_material_fuente && ESTADOS_ACTIVOS.includes(t.estado) && (
+            <a
+              href={t.url_material_fuente}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="enlace mt-3 inline-block text-etiqueta"
+            >
+              Abrir el material en bruto
+            </a>
+          )}
         </div>
 
-        {t.url_material_fuente && ESTADOS_ACTIVOS.includes(t.estado) && (
-          <a
-            href={t.url_material_fuente}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-3 block border-t border-line pt-3 text-[13px] text-cy hover:underline"
-          >
-            Abrir el material en bruto
-          </a>
+        <div className="text-right">
+          <p className={`cifra text-cifra-s ${ESTADOS_ACTIVOS.includes(t.estado) ? 'text-paper' : 'text-muted'}`}>
+            {dinero(t.precio_acordado || t.precio_total)}
+          </p>
+          <p className="num mt-1 text-micro text-muted">
+            {dineroUnitario(t.precio_acordado_clip || t.precio_por_clip)} por clip
+          </p>
+          {t.comision_monto > 0 && (
+            <p className="num mt-1 text-micro text-muted">Recibes {dinero(t.monto_editor)} tras comisión</p>
+          )}
+          {Number(t.comision_monto) === 0 && t.precio_acordado && (
+            <p className="mt-1 text-micro font-bold text-paper">Sin comisión</p>
+          )}
+        </div>
+
+        {(['asignado', 'en_progreso', 'en_ajustes'].includes(t.estado) || (t.estado === 'completado' && !yaCalifique)) && (
+          <div className="col-span-2 flex flex-wrap gap-2">
+            {['asignado', 'en_progreso', 'en_ajustes'].includes(t.estado) && (
+              <Button tamano="sm" to={`/editor/entregar/${t.id}`}>
+                {t.estado === 'en_ajustes' ? 'Volver a entregar' : 'Entregar'}
+              </Button>
+            )}
+            {t.estado === 'completado' && !yaCalifique && (
+              <Button variante="ghost" tamano="sm" onClick={() => setCalificando(t)}>
+                Calificar al cliente
+              </Button>
+            )}
+          </div>
         )}
-      </Card>
+      </article>
     );
   }
 
@@ -132,13 +131,13 @@ export default function MisTrabajos() {
           accionTo="/editor/trabajos"
         />
       ) : (
-        <div className="space-y-6">
+        <div className="space-y-10">
           {activos.length > 0 && (
             <section>
-              <h2 className="mb-3 text-[13px] font-medium uppercase tracking-wide text-mut">
-                Activos ({activos.length})
+              <h2 className="mb-3 text-h3 font-bold">
+                Activos <span className="num text-muted">{activos.length}</span>
               </h2>
-              <div className="space-y-2">
+              <div className="border-y border-line">
                 {activos.map((t) => (
                   <Fila key={t.id} t={t} />
                 ))}
@@ -148,10 +147,10 @@ export default function MisTrabajos() {
 
           {cerrados.length > 0 && (
             <section>
-              <h2 className="mb-3 text-[13px] font-medium uppercase tracking-wide text-mut">
-                Cerrados ({cerrados.length})
+              <h2 className="mb-3 text-h3 font-bold">
+                Cerrados <span className="num text-muted">{cerrados.length}</span>
               </h2>
-              <div className="space-y-2">
+              <div className="border-y border-line">
                 {cerrados.map((t) => (
                   <Fila key={t.id} t={t} />
                 ))}

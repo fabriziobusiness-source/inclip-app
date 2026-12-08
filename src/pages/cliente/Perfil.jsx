@@ -78,7 +78,7 @@ export default function Perfil() {
     <>
       <Encabezado titulo="Mi perfil" bajada="Lo que ve el editor cuando le llega tu trabajo." />
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_320px] lg:items-start">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-10">
         <form onSubmit={guardar} className="space-y-4" noValidate>
           <Card className="space-y-5 p-5">
             <div className="flex flex-wrap items-center gap-4">
@@ -94,7 +94,7 @@ export default function Perfil() {
                     disabled={subiendo}
                   />
                 </label>
-                <p className="mt-1.5 text-[12px] text-mut">JPG o PNG. La comprimimos antes de subirla.</p>
+                <p className="mt-1.5 text-micro text-muted">JPG o PNG. La comprimimos antes de subirla.</p>
               </div>
             </div>
 
@@ -136,16 +136,16 @@ export default function Perfil() {
 
         <div className="space-y-4">
           <Card className="p-5">
-            <h2 className="text-[15px] font-semibold tight">Tu cuenta</h2>
-            <p className="mt-2 break-all text-[13px] text-mut">{usuario?.email}</p>
+            <h2 className="text-h3 font-bold">Tu cuenta</h2>
+            <p className="mt-2 break-all text-etiqueta text-muted">{usuario?.email}</p>
             <Button variante="ghost" tamano="sm" className="mt-4 w-full" onClick={salir}>
               Cerrar sesión
             </Button>
           </Card>
 
           <Card className="p-5">
-            <h2 className="text-[15px] font-semibold tight">¿Algo no cuadra?</h2>
-            <p className="mt-2 text-[13px] leading-relaxed text-mut">
+            <h2 className="text-h3 font-bold">¿Algo no cuadra?</h2>
+            <p className="mt-2 text-etiqueta leading-relaxed text-muted">
               Escríbenos y lo revisamos: problemas con una entrega, un pago o un editor.
             </p>
             <Button

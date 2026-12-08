@@ -22,14 +22,14 @@ export default function EmptyState({
 }) {
   const caja =
     variante === 'plano'
-      ? 'border border-dashed border-line2 px-6 py-10'
-      : 'card px-6 py-12';
+      ? 'border border-dashed border-line2 px-5 py-8'
+      : 'card px-5 py-10 sm:px-8';
 
   return (
     <div className={`${caja} text-left ${className}`}>
-      <h3 className="text-[1.0625rem] font-bold tight">{titulo}</h3>
+      <h3 className="text-h3 font-bold">{titulo}</h3>
 
-      {mensaje && <p className="mt-2 max-w-md text-[0.9375rem] leading-relaxed text-muted">{mensaje}</p>}
+      {mensaje && <p className="mt-2 max-w-md text-chico leading-relaxed text-muted">{mensaje}</p>}
 
       {accion && (
         <div className="mt-5 flex flex-wrap gap-2">

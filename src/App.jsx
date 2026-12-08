@@ -1,3 +1,4 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { faltaConfiguracion } from './lib/supabase';
 import { AuthProvider, useAuth } from './hooks/useAuth';
@@ -8,29 +9,63 @@ import Registro from './pages/auth/Registro';
 import Login from './pages/auth/Login';
 import Bienvenida from './pages/auth/Bienvenida';
 import NuevaClave from './pages/auth/NuevaClave';
-import Unete from './pages/unete/Unete';
-
-import ClienteTrabajos from './pages/cliente/Trabajos';
-import ClientePublicar from './pages/cliente/Publicar';
-import ClienteDetalle from './pages/cliente/DetalleTrabajo';
-import ClientePerfil from './pages/cliente/Perfil';
-
-import EditorTrabajos from './pages/editor/Trabajos';
-import EditorDetalle from './pages/editor/DetalleTrabajo';
-import EditorPostulaciones from './pages/editor/Postulaciones';
-import EditorMisTrabajos from './pages/editor/MisTrabajos';
-import EditorEntregar from './pages/editor/Entregar';
-import EditorSaldo from './pages/editor/Saldo';
-import EditorPerfil from './pages/editor/Perfil';
-
-import AdminMetricas from './pages/admin/Metricas';
-import AdminEditores from './pages/admin/Editores';
-import AdminEmprendedores from './pages/admin/Emprendedores';
-import AdminTrabajos from './pages/admin/Trabajos';
-import AdminRetiros from './pages/admin/Retiros';
-
-import PerfilPublico from './pages/perfil/PerfilPublico';
 import NoEncontrado from './pages/NoEncontrado';
+
+/* ── Carga por rol ───────────────────────────────────────────
+   Cada rol baja solo sus pantallas: un editor en el celular no
+   descarga el admin, las del emprendedor ni el formulario de
+   /unete. Cada rol tiene un index.js que junta sus pantallas en
+   un solo pedazo.
+
+   Tras un deploy nuevo, una pestaña que quedó abierta pide pedazos
+   que ya no existen. Recargar una vez trae el index nuevo; si
+   vuelve a fallar (sin internet), el error sigue su curso.       */
+const CLAVE_RECARGA = 'inclip-recarga-pedazo';
+function perezosa(importar) {
+  return lazy(() =>
+    importar().then(
+      (modulo) => {
+        sessionStorage.removeItem(CLAVE_RECARGA);
+        return modulo;
+      },
+      (error) => {
+        if (sessionStorage.getItem(CLAVE_RECARGA)) throw error;
+        sessionStorage.setItem(CLAVE_RECARGA, '1');
+        window.location.reload();
+        return new Promise(() => {});
+      }
+    )
+  );
+}
+
+const Unete = perezosa(() => import('./pages/unete/Unete'));
+
+// Una carga por rol: navegar dentro del rol no vuelve a pedir nada.
+const delRol = (cargar) => (nombre) => perezosa(() => cargar().then((m) => ({ default: m[nombre] })));
+const cliente = delRol(() => import('./pages/cliente'));
+const editor = delRol(() => import('./pages/editor'));
+const admin = delRol(() => import('./pages/admin'));
+
+const ClienteTrabajos = cliente('Trabajos');
+const ClientePublicar = cliente('Publicar');
+const ClienteDetalle = cliente('DetalleTrabajo');
+const ClientePerfil = cliente('Perfil');
+
+const EditorTrabajos = editor('Trabajos');
+const EditorDetalle = editor('DetalleTrabajo');
+const EditorPostulaciones = editor('Postulaciones');
+const EditorMisTrabajos = editor('MisTrabajos');
+const EditorEntregar = editor('Entregar');
+const EditorSaldo = editor('Saldo');
+const EditorPerfil = editor('Perfil');
+
+const AdminMetricas = admin('Metricas');
+const AdminEditores = admin('Editores');
+const AdminEmprendedores = admin('Emprendedores');
+const AdminTrabajos = admin('Trabajos');
+const AdminRetiros = admin('Retiros');
+
+const PerfilPublico = perezosa(() => import('./pages/perfil/PerfilPublico'));
 
 /* ── Pantalla de configuración faltante ──────────────────────
    Sin las variables de entorno la app no puede hablar con nadie.
@@ -39,14 +74,14 @@ function FaltanVariables() {
   return (
     <main className="flex min-h-dvh items-center justify-center px-5">
       <div className="card max-w-md p-6">
-        <h1 className="text-[18px] font-bold tight">Falta configurar Supabase</h1>
-        <p className="mt-2 text-[13.5px] leading-relaxed text-mut">
-          Crea un archivo <code className="text-cy">.env</code> a partir de{' '}
-          <code className="text-cy">.env.example</code> con{' '}
-          <code className="text-cy">VITE_SUPABASE_URL</code> y{' '}
-          <code className="text-cy">VITE_SUPABASE_ANON_KEY</code>, y vuelve a arrancar el servidor.
+        <h1 className="text-h3 font-bold tight">Falta configurar Supabase</h1>
+        <p className="mt-2 text-chico leading-relaxed text-muted">
+          Crea un archivo <code className="text-flame">.env</code> a partir de{' '}
+          <code className="text-flame">.env.example</code> con{' '}
+          <code className="text-flame">VITE_SUPABASE_URL</code> y{' '}
+          <code className="text-flame">VITE_SUPABASE_ANON_KEY</code>, y vuelve a arrancar el servidor.
         </p>
-        <p className="mt-3 text-[13px] text-mut">
+        <p className="mt-3 text-etiqueta text-muted">
           En Netlify van en <strong className="text-paper">Site settings → Environment variables</strong>.
         </p>
       </div>
@@ -59,8 +94,8 @@ function Cargando() {
     <div className="flex min-h-dvh items-center justify-center px-5" aria-busy="true">
       <div className="w-full max-w-md space-y-3">
         <div className="skeleton h-8 w-40" />
-        <div className="skeleton h-28 w-full rounded-2xl" />
-        <div className="skeleton h-28 w-full rounded-2xl" />
+        <div className="skeleton h-28 w-full" />
+        <div className="skeleton h-28 w-full" />
       </div>
     </div>
   );
@@ -133,6 +168,9 @@ export default function App() {
   return (
     <AuthProvider>
       <ToastProvider>
+        {/* Las pantallas con barra cargan dentro del Layout, que tiene su
+            propio Suspense; este cubre /unete. */}
+        <Suspense fallback={<Cargando />}>
         <Routes>
           <Route path="/" element={<RaizRedirigida />} />
 
@@ -180,6 +218,7 @@ export default function App() {
 
           <Route path="*" element={<NoEncontrado />} />
         </Routes>
+        </Suspense>
       </ToastProvider>
     </AuthProvider>
   );

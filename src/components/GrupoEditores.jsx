@@ -34,19 +34,18 @@ export default function GrupoEditores({ className = '' }) {
   };
 
   return (
-    <div className={`card flex flex-wrap items-center gap-4 p-4 sm:p-5 ${className}`}>
-      <div className="min-w-0 flex-1 basis-64">
-        <p className="text-[15px] font-bold">Únete a la comunidad {GRUPO_EDITORES.NOMBRE}</p>
-        <p className="mt-1 text-[13.5px] leading-relaxed text-muted">
-          Ahí publicamos comunicados y trabajos especiales.
-        </p>
+    // Secundario a propósito: en la lista de trabajos el naranja es de los precios.
+    <div className={`flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border border-line2 px-4 py-3 ${className}`}>
+      <div className="min-w-0">
+        <p className="text-chico font-bold">Comunidad {GRUPO_EDITORES.NOMBRE}</p>
+        <p className="text-etiqueta text-muted">Comunicados y trabajos especiales, por WhatsApp.</p>
       </div>
-      <div className="flex gap-2">
-        <Button variante="ghost" tamano="sm" onClick={cerrar}>
+      <div className="flex gap-1">
+        <Button variante="quiet" tamano="sm" onClick={cerrar}>
           Ya estoy
         </Button>
-        <Button tamano="sm" href={GRUPO_EDITORES.URL} onClick={cerrar}>
-          Unirme a la comunidad
+        <Button variante="ghost" tamano="sm" href={GRUPO_EDITORES.URL} onClick={cerrar}>
+          Unirme
         </Button>
       </div>
     </div>

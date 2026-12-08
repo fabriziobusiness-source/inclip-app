@@ -55,7 +55,7 @@ export default function ModalCalificar({ abierto, onCerrar, trabajoId, nombreDes
     >
       <form onSubmit={enviar} className="space-y-5" noValidate>
         <div>
-          <p className="mb-2 text-[13px] font-medium">¿Cómo te fue?</p>
+          <p className="mb-2 text-etiqueta font-bold">¿Cómo te fue?</p>
           <StarPicker valor={estrellas} onChange={setEstrellas} />
         </div>
 

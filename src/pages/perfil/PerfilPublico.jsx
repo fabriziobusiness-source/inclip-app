@@ -1,18 +1,16 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { supabase } from '../../lib/supabase';
 import { useDatos } from '../../hooks/useDatos';
-import { fecha, dominioDe } from '../../lib/formato';
+import { fecha, dominioDe, miniaturaYoutube } from '../../lib/formato';
 import { ESPECIALIDADES, REGLAS, CERTIFICADO } from '../../config';
 
-import Card from '../../components/ui/Card';
-import Button from '../../components/ui/Button';
 import Avatar from '../../components/ui/Avatar';
 import StarRating from '../../components/ui/StarRating';
-import { BadgeAcento, BadgeEstadoEditor } from '../../components/ui/Badge';
 import { SelloVerificado, SelloIA, ChipModalidad } from '../../components/Distintivos';
-import Aviso from '../../components/ui/Aviso';
+import Meta from '../../components/ui/Meta';
+import FilaEnlace from '../../components/ui/FilaEnlace';
 import EmptyState from '../../components/ui/EmptyState';
-import { SkeletonFilas, SkeletonEncabezado } from '../../components/ui/Skeleton';
+import { SkeletonFilas } from '../../components/ui/Skeleton';
 
 /* Perfil público del editor. Se abre desde cualquier oferta.
    Es la pantalla con la que el cliente decide, así que lo primero
@@ -47,7 +45,13 @@ export default function PerfilPublico() {
   if (cargando) {
     return (
       <>
-        <div className="skeleton mb-5 h-24 w-full rounded-2xl" />
+        <div className="mb-8 flex items-center gap-5">
+          <div className="skeleton h-24 w-24 shrink-0 rounded-full" />
+          <div className="flex-1">
+            <div className="skeleton h-9 w-56 max-w-full" />
+            <div className="skeleton mt-3 h-4 w-40" />
+          </div>
+        </div>
         <SkeletonFilas cantidad={3} />
       </>
     );
@@ -66,7 +70,12 @@ export default function PerfilPublico() {
   }
 
   const p = c.perfiles;
-  const piezas = [...(c.portafolio || [])].sort((a, b) => a.orden - b.orden);
+  const piezas = [...(c.portafolio || [])]
+    .sort((a, b) => a.orden - b.orden)
+    .map((x) => ({ ...x, mini: x.miniatura_url || miniaturaYoutube(x.url_externa) }));
+  // Con imagen van en mosaico vertical; sin imagen, como filas: una caja vacía no muestra nada.
+  const conImagen = piezas.filter((x) => x.mini);
+  const sinImagen = piezas.filter((x) => !x.mini);
   const resenas = datos.resenas;
 
   const puntual =
@@ -76,80 +85,67 @@ export default function PerfilPublico() {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={() => navegar(-1)}
-        className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-mut hover:text-paper"
-      >
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+      <button type="button" onClick={() => navegar(-1)} className="volver mb-4">
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         Volver
       </button>
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_300px] lg:items-start">
-        <div className="space-y-4">
-          {/* ── Cabecera ── */}
-          <Card className="p-5 sm:p-6">
-            <div className="flex flex-wrap items-start gap-5">
-              <Avatar url={p?.foto_url} nombre={p?.nombre} tamano="xl" />
+      {/* ── Quién es: la cara primero ── */}
+      <header className="flex flex-col gap-5 sm:flex-row sm:items-center sm:gap-7">
+        <Avatar url={p?.foto_url} nombre={p?.nombre} tamano="xl" className="sm:h-28 sm:w-28" />
 
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <h1 className="text-[24px] font-bold leading-tight tight">{p?.nombre || 'Editor'}</h1>
-                  {c.verificado && <SelloVerificado tamano={20} />}
-                </div>
+        <div className="min-w-0 flex-1">
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <h1 className="text-h1 sm:text-titular">{p?.nombre || 'Editor'}</h1>
+            {c.verificado && <SelloVerificado tamano={24} conTexto />}
+          </div>
 
-                {c.verificado && (
-                  <p className="mt-1.5 text-[12.5px] leading-relaxed text-muted">
-                    Confirmamos en videollamada que edita él mismo y no terceriza el trabajo.
-                  </p>
-                )}
+          <Meta className="mt-2 text-chico text-muted">
+            <span>{[p?.ciudad, p?.pais].filter(Boolean).join(', ') || 'Ubicación no indicada'}</span>
+            {p?.handle_redes && <span>{p.handle_redes}</span>}
+            <StarRating valor={c.calificacion_promedio} total={c.total_calificaciones} tamano={15} />
+          </Meta>
 
-                <p className="mt-1 text-[13.5px] text-mut">
-                  {[p?.ciudad, p?.pais].filter(Boolean).join(', ') || 'Ubicación no indicada'}
-                  {p?.handle_redes ? ` · ${p.handle_redes}` : ''}
-                </p>
+          <div className="mt-4 flex flex-wrap items-center gap-2">
+            {(c.modalidades || []).map((m) => (
+              <ChipModalidad key={m} valor={m} conApodo />
+            ))}
+            {especialidad && <span className="chip">{especialidad}</span>}
+            {c.certificado_ia && <SelloIA />}
+          </div>
+        </div>
+      </header>
 
-                <div className="mt-3">
-                  <StarRating valor={c.calificacion_promedio} total={c.total_calificaciones} tamano={17} />
-                </div>
+      {c.verificado && (
+        <p className="mt-5 max-w-[60ch] text-etiqueta text-muted">
+          Verificado: confirmamos en videollamada que edita él mismo y no terceriza el trabajo.
+        </p>
+      )}
 
-                <div className="mt-3 flex flex-wrap items-center gap-2">
-                  {(c.modalidades || []).map((m) => (
-                    <ChipModalidad key={m} valor={m} conApodo />
-                  ))}
-                  {especialidad && <BadgeAcento>{especialidad}</BadgeAcento>}
-                  {c.certificado_ia && <SelloIA />}
-                  {c.estado === 'aprobado' && <BadgeEstadoEditor estado="aprobado" />}
-                </div>
+      {p?.descripcion && (
+        <p className="mt-5 max-w-[60ch] whitespace-pre-wrap text-cuerpo leading-relaxed text-paper/90">{p.descripcion}</p>
+      )}
 
-                {/* El PDF lo sube el propio editor: mientras no tenga el sello
-                    de IA, se dice que nadie lo revisó todavía. */}
-                {c.certificado_url && (
-                  <a
-                    href={c.certificado_url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-3 block text-[12.5px] font-medium text-flame hover:underline"
-                  >
-                    Certificado del {CERTIFICADO.NOMBRE_METODO} (PDF)
-                    {!c.certificado_ia && ' · lo subió el editor, todavía sin revisar'}
-                  </a>
-                )}
-              </div>
-            </div>
+      {/* ── Las tres cifras con las que se decide ── */}
+      <dl className="mt-8 grid grid-cols-3 border-y border-line">
+        <Cifra etiqueta="Trabajos completados" valor={c.trabajos_completados ?? 0} />
+        <Cifra
+          etiqueta="Entregas a tiempo"
+          valor={puntual === null ? '-' : `${puntual}%`}
+          nota={puntual === null ? 'Sin trabajos cerrados' : undefined}
+        />
+        <Cifra etiqueta="Calificaciones" valor={c.total_calificaciones ?? 0} />
+      </dl>
 
-            {p?.descripcion && (
-              <p className="mt-5 whitespace-pre-wrap border-t border-line pt-5 text-[13.5px] leading-relaxed text-mut">
-                {p.descripcion}
-              </p>
-            )}
-          </Card>
-
+      <div className="mt-12 grid gap-12 lg:grid-cols-[minmax(0,1fr)_300px] lg:items-start">
+        <div className="min-w-0 space-y-12">
           {/* ── Portafolio ── */}
-          <Card className="p-5">
-            <h2 className="mb-4 text-[15px] font-semibold tight">Portafolio</h2>
+          <section aria-labelledby="portafolio">
+            <h2 id="portafolio" className="mb-4 text-h2">
+              Portafolio
+            </h2>
 
             {piezas.length === 0 ? (
               <EmptyState
@@ -158,128 +154,132 @@ export default function PerfilPublico() {
                 mensaje={
                   c.link_portafolio
                     ? 'No cargó clips en Inclip, pero dejó un portafolio externo con su trabajo.'
-                    : 'Aún no cargó clips aquí. Mira sus calificaciones y su historial para decidir, o pregúntale por su trabajo antes de aceptar su oferta.'
+                    : 'Aún no cargó clips aquí. Mira sus calificaciones para decidir, o pregúntale por su trabajo antes de aceptar su oferta.'
                 }
                 accion={c.link_portafolio ? 'Ver portafolio externo' : undefined}
                 accionHref={c.link_portafolio || undefined}
               />
             ) : (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {piezas.map((pieza) => (
-                  <a
-                    key={pieza.id}
-                    href={pieza.url_externa}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="block overflow-hidden rounded-xl border border-line bg-surf2 transition-colors hover:border-cy/40"
-                  >
-                    {pieza.miniatura_url ? (
-                      <img
-                        src={pieza.miniatura_url}
-                        alt={pieza.titulo}
-                        loading="lazy"
-                        decoding="async"
-                        className="aspect-[9/16] w-full object-cover"
+              <>
+                {conImagen.length > 0 && (
+                  <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
+                    {conImagen.map((pieza) => (
+                      <a
+                        key={pieza.id}
+                        href={pieza.url_externa}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="group block border border-line bg-ink3 transition-colors duration-[140ms] hover:border-line3"
+                      >
+                        <div className="aspect-[9/16] overflow-hidden">
+                          <img
+                            src={pieza.mini}
+                            alt={pieza.titulo}
+                            loading="lazy"
+                            decoding="async"
+                            className="h-full w-full object-cover"
+                          />
+                        </div>
+                        <p className="truncate px-2.5 py-2 text-etiqueta font-bold">{pieza.titulo}</p>
+                      </a>
+                    ))}
+                  </div>
+                )}
+                {sinImagen.length > 0 && (
+                  <div className={`grid gap-2 sm:grid-cols-2 ${conImagen.length ? 'mt-3' : ''}`}>
+                    {sinImagen.map((pieza) => (
+                      <FilaEnlace
+                        key={pieza.id}
+                        href={pieza.url_externa}
+                        titulo={pieza.titulo}
+                        detalle={dominioDe(pieza.url_externa)}
                       />
-                    ) : (
-                      <div className="flex aspect-[9/16] items-center justify-center px-3 text-center text-[12px] text-mut">
-                        {dominioDe(pieza.url_externa)}
-                      </div>
-                    )}
-                    <p className="truncate px-2.5 py-2 text-[12.5px]">{pieza.titulo}</p>
-                  </a>
-                ))}
-              </div>
+                    ))}
+                  </div>
+                )}
+              </>
             )}
-          </Card>
+          </section>
 
           {/* ── Reseñas ── */}
-          <Card className="p-5">
-            <h2 className="mb-4 text-[15px] font-semibold tight">Reseñas</h2>
+          <section aria-labelledby="resenas">
+            <h2 id="resenas" className="mb-2 text-h2">
+              Reseñas
+            </h2>
 
             {resenas.length === 0 ? (
               <EmptyState
                 variante="plano"
+                className="mt-4"
                 titulo="Todavía sin reseñas visibles"
-                mensaje={`Las calificaciones se destapan cuando ambas partes califican o pasan ${REGLAS.DIAS_HASTA_DESTAPAR_CALIFICACION} días. Así nadie escribe pensando en la represalia. Si tiene trabajos cerrados, aquí van a aparecer.`}
+                mensaje={`Las calificaciones se destapan cuando ambas partes califican o pasan ${REGLAS.DIAS_HASTA_DESTAPAR_CALIFICACION} días. Así nadie escribe pensando en la represalia.`}
               />
             ) : (
-              <div className="space-y-3">
+              <div className="border-b border-line">
                 {resenas.map((r) => (
-                  <div key={r.id} className="rounded-xl border border-line bg-paper/[0.02] p-4">
-                    <div className="flex flex-wrap items-center gap-3">
+                  <div key={r.id} className="fila py-5">
+                    <div className="flex items-center gap-3">
                       <Avatar url={r.autor?.foto_url} nombre={r.autor?.nombre} tamano="sm" />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-[13.5px] font-medium">{r.autor?.nombre || 'Cliente'}</p>
-                        <p className="text-[11.5px] text-mut">{fecha(r.creado_en)}</p>
+                        <p className="truncate text-chico font-bold">{r.autor?.nombre || 'Cliente'}</p>
+                        <p className="num text-micro text-muted">{fecha(r.creado_en)}</p>
                       </div>
-                      <StarRating valor={r.estrellas} tamano={13} />
+                      <StarRating valor={r.estrellas} tamano={14} />
                     </div>
                     {r.comentario && (
-                      <p className="mt-3 text-[13px] leading-relaxed text-mut">{r.comentario}</p>
+                      <p className="mt-3 max-w-[65ch] text-cuerpo leading-relaxed text-paper/90">“{r.comentario}”</p>
                     )}
                   </div>
                 ))}
               </div>
             )}
-          </Card>
+          </section>
         </div>
 
-        {/* ── Métricas ── */}
-        <div className="space-y-4 lg:sticky lg:top-8">
-          <Card className="p-5">
-            <h2 className="mb-4 text-[15px] font-semibold tight">Su historial</h2>
-
-            <dl className="space-y-4">
-              <div>
-                <dt className="text-[12px] uppercase tracking-wide text-mut">Trabajos completados</dt>
-                <dd className="num mt-0.5 text-[26px] font-extrabold leading-none tight">
-                  {c.trabajos_completados ?? 0}
-                </dd>
-              </div>
-              <div>
-                <dt className="text-[12px] uppercase tracking-wide text-mut">Entregas a tiempo</dt>
-                <dd className="num mt-0.5 text-[26px] font-extrabold leading-none tight">
-                  {puntual === null ? '-' : `${puntual}%`}
-                </dd>
-                {puntual === null && (
-                  <p className="mt-1 text-[12px] text-mut">Sin trabajos cerrados todavía</p>
-                )}
-              </div>
-              <div>
-                <dt className="text-[12px] uppercase tracking-wide text-mut">Calificaciones</dt>
-                <dd className="num mt-0.5 text-[26px] font-extrabold leading-none tight">
-                  {c.total_calificaciones ?? 0}
-                </dd>
-              </div>
-            </dl>
-
-            {c.herramientas_ia && (
-              <div className="mt-5 border-t border-line pt-4">
-                <p className="text-[12px] uppercase tracking-wide text-mut">Herramientas de IA</p>
-                <p className="mt-1.5 text-[13px] leading-relaxed">{c.herramientas_ia}</p>
-              </div>
-            )}
-
-            {c.link_portafolio && piezas.length > 0 && (
-              <Button variante="ghost" tamano="sm" className="mt-5 w-full" href={c.link_portafolio}>
-                Portafolio externo
-              </Button>
-            )}
-
-            <p className="mt-5 border-t border-line pt-4 text-[12px] text-mut">
-              En Inclip desde {fecha(p?.creado_en)}
-            </p>
-          </Card>
-
+        {/* ── Lo demás ── */}
+        <aside className="space-y-6 lg:sticky lg:top-24">
           {c.trabajos_completados === 0 && (
-            <Aviso tipo="info">
-              Es su primer trabajo en Inclip. Todavía no tiene historial, pero su portafolio sí muestra lo que
-              sabe hacer.
-            </Aviso>
+            <p className="border-l-2 border-paper pl-4 text-chico leading-relaxed">
+              Es su primer trabajo en Inclip. Todavía no tiene historial: su portafolio es lo que muestra lo que sabe
+              hacer.
+            </p>
           )}
-        </div>
+
+          {c.herramientas_ia && (
+            <div>
+              <p className="rotulo">Herramientas de IA</p>
+              <p className="mt-1.5 text-chico leading-relaxed">{c.herramientas_ia}</p>
+            </div>
+          )}
+
+          {/* El PDF lo sube el propio editor: mientras no tenga el sello de IA,
+              se dice que nadie lo revisó todavía. */}
+          {c.certificado_url && (
+            <FilaEnlace
+              href={c.certificado_url}
+              titulo={`Certificado del ${CERTIFICADO.NOMBRE_METODO}`}
+              detalle={c.certificado_ia ? 'PDF, revisado por Inclip' : 'PDF, lo subió el editor y todavía no lo revisamos'}
+            />
+          )}
+
+          {c.link_portafolio && piezas.length > 0 && (
+            <FilaEnlace href={c.link_portafolio} titulo="Portafolio externo" detalle={dominioDe(c.link_portafolio)} />
+          )}
+
+          <p className="border-t border-line pt-4 text-etiqueta text-muted">En Inclip desde {fecha(p?.creado_en)}</p>
+        </aside>
       </div>
     </>
+  );
+}
+
+function Cifra({ etiqueta, valor, nota }) {
+  return (
+    // dt antes que dd en el DOM (como pide <dl>); la cifra se ve primero con `order`.
+    <div className="flex flex-col border-l border-line py-5 pl-4 first:border-l-0 first:pl-0 sm:pl-6">
+      <dt className="order-2 mt-2 text-micro text-muted sm:text-etiqueta">{etiqueta}</dt>
+      <dd className="cifra order-1 text-cifra-s sm:text-cifra-m">{valor}</dd>
+      {nota && <dd className="order-3 mt-0.5 text-micro text-muted">{nota}</dd>}
+    </div>
   );
 }

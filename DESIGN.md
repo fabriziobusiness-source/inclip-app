@@ -6,6 +6,13 @@ Verdad visual compartida por la landing y la web app. La verdad de producto vive
 **Para el chat de desarrollo de la app: pega este archivo completo junto a
 `PROMPT-WEBAPP-MVP-EDITORES.md`.** El brief define qué construir; esto define cómo se ve.
 
+> **Rediseño de la app, diciembre 2026: "Mesa de cotizaciones".** La web app dejó de ser una
+> rejilla de tarjetas y pasó a leerse como una mesa donde se cotiza: el presupuesto que publica el
+> emprendedor es una **línea de referencia** naranja y cada oferta se lee encima o debajo de ella.
+> Esquinas rectas, listas como filas regladas, cifras a escala de cartel, estado como marca
+> cuadrada más palabra. **La paleta no cambió.** Las secciones 1 a 10 describen la app tal como
+> quedó; la landing conserva su forma propia (radio 4px, chips pastilla) y vive en la sección 11.
+
 > **Cambio de paleta, julio 2026.** La identidad anterior era cian `#00E5FF` + violeta `#7C5CFF`
 > sobre azul-negro frío. Se retiró: cian y violeta sobre oscuro es la paleta por defecto de
 > las herramientas de IA, y hacía que Inclip pareciera una startup de IA más en vez de un
@@ -16,9 +23,28 @@ Verdad visual compartida por la landing y la web app. La verdad de producto vive
 > de usuario y pasó a ser una de sus dos **modalidades**: Clipero (volumen, muchos clips de un
 > mismo material) y Edición (menos piezas, más trabajadas). Un editor puede tener las dos.
 
-> **Rediseño de la landing, septiembre 2026.** La landing pasó a un portón con dos lados y un
-> sistema de movimiento propio. **La app no cambia.** Todo lo de la landing vive en la
-> sección 11; el resto del archivo sigue aplicando a las dos.
+---
+
+## 0. La idea en una línea
+
+**Inclip es una mesa de cotizaciones.** El emprendedor ve su presupuesto como una línea y entiende
+de un vistazo quién cobra menos, quién más y por cuánto, y elige. El editor ve dónde cae su precio
+contra esa línea mientras lo escribe. El admin ve una cola de lo que espera su acción.
+
+Lo que se rechaza a propósito: la rejilla de tarjetas del mercado de freelancers y el tablero de
+tarjetas de estadísticas.
+
+### Gen Z, pero serio
+
+El público es joven y vive en TikTok e Instagram. La app no puede parecer un SaaS gris, pero por
+ella pasa plata real. La regla para tener las dos cosas:
+
+- **Lo que le da energía:** cifras enormes y seguras (Satoshi Black a 40-72 px), caras primero
+  (avatares de 48 px en cada oferta, 96 px en el perfil), el bloque naranja sólido del presupuesto,
+  movimiento nítido en los tres momentos que importan, copy corto y directo, tuteo.
+- **Lo que lo mantiene profesional:** columnas alineadas, reglas finas, cifras tabulares, un solo
+  color de acción, cero emojis, cero degradados, cero stickers. La energía la pone la escala, no la
+  decoración.
 
 ---
 
@@ -30,49 +56,61 @@ Un solo acento en todo el producto. Sin degradados de marca, sin segundo color d
 ```css
 :root {
   /* Superficies. Negro cálido, nunca negro puro. */
-  --ink:     #0B0907;   /* fondo de la app */
-  --ink-2:   #131110;   /* tarjetas, paneles, barra lateral */
-  --ink-3:   #1C1917;   /* elevado: menús, modales, filas en hover */
-  --line:    rgba(247,245,243,.09);   /* divisores */
-  --line-2:  rgba(247,245,243,.18);   /* bordes de control */
+  --ink:    #0B0907;   /* la mesa: fondo de la app */
+  --ink2:   #131110;   /* paneles */
+  --ink3:   #1C1917;   /* elevado: modales, toasts, fila en hover */
+
+  /* Reglas finas. Son las que construyen la mesa. */
+  --line:   rgba(247,245,243,.09);   /* divisores entre filas */
+  --line2:  rgba(247,245,243,.18);   /* bordes de control */
+  --line3:  rgba(247,245,243,.32);   /* hover, regla fuerte */
 
   /* Tinta */
-  --paper:   #F7F5F3;   /* texto primario */
-  --muted:   #A39D98;   /* texto secundario, etiquetas */
+  --paper:  #F7F5F3;   /* texto primario; también la selección invertida */
+  --muted:  #A39D98;   /* texto secundario, rótulos */
 
   /* Acento único */
-  --flame:   #FF5A1F;
-  --flame-2: #FF7A45;   /* hover */
-  --flame-t: rgba(255,90,31,.10);   /* fondo tintado */
-  --flame-b: rgba(255,90,31,.34);   /* borde tintado */
+  --flame:  #FF5A1F;
+  --flame2: #FF7A45;   /* hover */
+
+  /* Funcionales, con uso cerrado (abajo) */
+  --verde:  #4ADE80;
+  --ambar:  #FBBF24;
+  --rojo:   #F87171;
 }
 ```
 
-### Semáforo de precio, y solo de precio
+### El naranja va en tres lugares y en nada más
 
-`PRODUCT.md` reserva el verde y el ámbar exclusivamente para señalar diferencias de precio
-frente al presupuesto publicado. **No los uses para éxito, error, ni estado general.**
+1. **La línea de referencia** (el presupuesto publicado).
+2. **La cifra que pide acción**: el precio de un trabajo abierto en la lista del editor, el total
+   del presupuesto en el detalle que ve el editor.
+3. **Lo que se toca primero**: el botón primario. Uno por pantalla, o uno por fila en el libro de
+   ofertas ("Elegir").
 
-```css
---verde: #4ADE80;   /* la oferta es igual o menor a tu presupuesto */
---ambar: #FBBF24;   /* la oferta lo supera */
-```
+Todo lo demás es papel o gris. En particular:
 
-Ambos verificados sobre `--ink`: verde 11.4:1, ámbar 12.6:1.
+- **Lo seleccionado no es naranja.** El filtro activo, la modalidad elegida, la plataforma marcada:
+  se invierten a papel con texto `--ink`. El naranja es de la acción, no de la vista elegida.
+- **Un precio acordado o una oferta van en papel**, no en naranja: ya no piden nada.
+- **Los links dentro de un texto van en papel subrayado** (`.enlace`), no en naranja.
+- En la lista del emprendedor, sus propios trabajos muestran el total en papel (`acento={false}`):
+  él no tiene que "tomar" ese precio.
 
-### Estados del trabajo
+### Verde y ámbar: solo diferencia de precio
 
-Los seis estados de `trabajos` usan tinta, no color propio. El acento se reserva para lo que
-requiere acción del usuario.
+`PRODUCT.md` los reserva para la diferencia entre una oferta y el presupuesto publicado. Verde:
+igual o menor. Ámbar: mayor. **Nunca para éxito, error ni estado.** El texto dice siempre lo mismo
+que el color ("−200 menos que tu presupuesto"); en las filas del libro el texto queda para lector
+de pantalla (`corto`) porque la línea de referencia ya dice contra qué se compara.
 
-| Estado | Tratamiento |
-|---|---|
-| `abierto` | chip naranja sólido, texto `--ink` |
-| `asignado` | chip contorneado `--line-2`, texto `--paper` |
-| `en_progreso` | chip contorneado, texto `--muted` |
-| `entregado` | chip naranja tintado (`--flame-t` + `--flame-b`), texto `--flame` |
-| `completado` | chip plano `rgba(247,245,243,.07)`, texto `--muted` |
-| `cancelado` / `en_disputa` | chip plano, texto `--muted`, más un icono |
+Verificados sobre `--ink`: verde 11.4:1, ámbar 12.6:1.
+
+### Rojo: solo error real
+
+Disputa, fallo de subida, campo con error, cancelar un trabajo con editor asignado. **Las acciones
+reversibles no son rojas**: "Pausar", "Rechazar", "Cerrar trabajo" son botones discretos
+(`quiet`) y la confirmación va en el modal.
 
 ### Contraste verificado
 
@@ -80,293 +118,375 @@ requiere acción del usuario.
 |---|---|---|
 | `--paper` sobre `--ink` | 18.3:1 | cuerpo |
 | `--muted` sobre `--ink` | 7.4:1 | secundario |
-| `--muted` sobre `--ink-2` | 7.0:1 | secundario en tarjeta |
+| `--muted` sobre `--ink2` | 7.0:1 | secundario en panel |
 | `--flame` sobre `--ink` | 6.4:1 | acento en texto |
-| `--ink` sobre `--flame` | 6.4:1 | **texto de botón primario** |
+| `--ink` sobre `--flame` | 6.4:1 | **texto de botón primario y del bloque de presupuesto** |
+| `--ink` sobre `--paper` | 18.3:1 | selección invertida |
 
 **Blanco sobre naranja da 3.1:1 y no pasa AA.** El botón primario lleva texto casi negro.
-Es lo contrario de lo que hace casi todo el mundo, y es lo correcto.
 
 ---
 
 ## 2. Tipografía
 
-**Satoshi**, una sola familia en tres pesos. Nada de emparejar dos sans parecidas.
+**Satoshi**, una sola familia. Texto en 500, títulos en 700, cifras y `h1` en 900.
 
 ```
-Display / títulos    900, tracking -0.03em, line-height 1.03
-Subtítulos           700, tracking -0.02em
-Cuerpo               500, line-height 1.6
+h1             900, tracking -0.03em, text-wrap: balance
+h2, h3         700, tracking -0.02em
+cuerpo         500
+.cifra         900, tabular, tracking -0.04em   ← todo total en Bs
+.num           tabular                         ← calificaciones, conteos, fechas
 ```
 
-Números: `font-variant-numeric: tabular-nums` **siempre**. Precios, calificaciones, contadores,
-fechas. Sin esto las columnas de precio bailan al actualizarse y el producto se siente barato.
+`font-variant-numeric: tabular-nums` **siempre** en números. Sin esto las columnas del libro de
+ofertas bailan y la mesa se siente barata.
 
 Se carga desde la API de Fontshare con `preconnect` a `api.` y `cdn.fontshare.com`. **No la
 autoalojes ni la instales desde npm**: la EULA lo prohíbe, el razonamiento está en la sección 10.
 
-### Escala
+### Escala (tokens de Tailwind, en rem fijos)
 
-```
-display   clamp(2.05rem, 3.7vw, 2.7rem)
-h1 app    1.5rem
-h2        1.25rem
-h3        1.0625rem
-cuerpo    1rem
-pequeño   0.9375rem
-etiqueta  0.8125rem
-micro     0.75rem
-```
+| Token | Tamaño | Uso |
+|---|---|---|
+| `text-micro` | 12 | meta, fechas, precio por clip en filas |
+| `text-etiqueta` | 13 | rótulos, estados, controles segmentados |
+| `text-chico` | 14 | texto secundario, mensajes |
+| `text-cuerpo` | 16 | texto, nombres |
+| `text-h3` | 18 | título de panel, título de fila |
+| `text-h2` | 22 | título de sección |
+| `text-h1` | 28 | título de página en el celular |
+| `text-titular` | 40 | título de página desde `sm` |
+| `text-display` | clamp(36-56) | pantallas de entrada (login, registro) |
+
+Las cifras tienen su propia escala, más grande, porque son el protagonista:
+
+| Token | Tamaño | Uso |
+|---|---|---|
+| `text-cifra-s` | 24 | total en filas (celular), ofertas del libro, bloque del presupuesto |
+| `text-cifra-f` | 32 | total en filas desde `sm` |
+| `text-cifra-m` | 40 | total protagonista de un trabajo |
+| `text-cifra-l` | 56 | cifra de pantalla (detalle desde `sm`) |
+| `text-cifra-xl` | 72 | el saldo disponible, el 404 |
+
+Nada fuera de esta escala en la app (la página `/unete` es superficie de campaña y conserva sus
+tamaños propios). **Prohibido** el medio píxel (`text-[12.5px]`) y la etiqueta en mayúsculas con
+tracking: la jerarquía la da el tamaño.
 
 ---
 
 ## 3. Forma y espacio
 
-**Radio de 4px en todo.** Botones, tarjetas, inputs, modales. Única excepción: los chips de
-estado son pastilla (`999px`). Esa es la regla completa; no hay un tercer radio.
+**Esquinas rectas.** Paneles, filas, modales y toasts: `0`. Controles (botones, campos, chips,
+controles segmentados): `2px`. `rounded-full` queda solo para avatares. El config de Tailwind
+aplasta `rounded-lg/xl/2xl` a 2px para que nada se escape.
 
-El radio pequeño es deliberado. Las esquinas de 16px o más son la firma visual del SaaS de IA;
-4px lee comercial, como un mercado, que es lo que Inclip es.
+**Sin sombras ni halos.** La jerarquía la construyen las tres superficies y las reglas finas.
 
-Escala de espaciado en múltiplos de 4px. Densidad de app diaria: `py-16` a `py-24` entre bloques,
-`gap-3` a `gap-4` dentro de un grupo.
+**Las listas son filas regladas, no tarjetas.** Contenedor con `border-y border-line`, cada fila
+separada por `border-top: 1px solid var(--line)` (`.fila`). Hover: el fondo sube a `--ink3`, nada
+flota. Un panel (`.card`) solo cuando el contenido es un módulo aparte: el precio en la columna
+lateral, un formulario dentro de un modal.
 
-**Sombras: ninguna.** La jerarquía se construye con las tres superficies (`--ink`, `--ink-2`,
-`--ink-3`) y con `--line`. Nada de halos de color: un `box-shadow` naranja difuso detrás de una
-tarjeta es exactamente el tell que estamos evitando.
+**Rejilla de datos con rayitas.** Para cifras lado a lado (métricas, saldo):
+`grid gap-px bg-line` con celdas `bg-ink`. La rayita de 1px sale del hueco, sin bordes dobles.
+
+Espaciado en múltiplos de 4px. Entre secciones de una página `mt-10` a `mt-14`; dentro de una fila
+`py-4` a `py-5`. Texto corrido con `max-w-[60ch]`.
 
 ---
 
-## 4. Componentes
+## 4. La mesa: la firma del producto
+
+### La línea de referencia (`LineaReferencia`, `.linea-ref`)
+
+Un bloque naranja sólido con el presupuesto ("Tu presupuesto · Bs 1.400 · 70 Bs/clip") clavado
+sobre una regla naranja de 2px que corre hasta el borde. A la derecha, opcional, una nota en
+naranja ("3 de 5 entran"). Texto del bloque en `--ink`, cifra en `text-cifra-s`.
+
+Aparece donde un precio se compara contra lo publicado:
+
+- **Libro de ofertas** del emprendedor (detalle del trabajo).
+- **Publicar**: la línea se dibuja en vivo mientras el emprendedor escribe su presupuesto.
+- **Contraoferta del editor** como escala: una pista con el presupuesto en el centro (tick
+  naranja) y un marcador en rombo que se desplaza a izquierda (más barato) o derecha (más caro)
+  mientras escribe su precio, con su diferencia en verde o ámbar debajo.
+
+### El libro de ofertas (`ListaPostulaciones`)
+
+Ordenado por precio de mayor a menor. Arriba quedan las ofertas más caras que el presupuesto;
+la línea se inserta **antes de la primera oferta que entra** (≤ presupuesto); debajo, las que
+entran. Mientras más cerca de la línea, más cerca de lo que se publicó. Si no hay ofertas más caras,
+la línea va arriba; si ninguna entra, va al final.
+
+Orden alternativo por calificación o por fecha (`OrdenOfertas`, control segmentado): la línea
+queda arriba como referencia y cada fila dice su diferencia.
+
+Cada fila (`FilaOferta`), en escritorio cuatro columnas `48px | 1fr | 9.5rem | 13rem`:
+
+1. Avatar de 48px (la cara primero).
+2. Nombre, sello de verificado, sello IA; debajo una línea de meta: estrellas, trabajos hechos,
+   **"Entrega en N días" en papel y negrita**, cuándo ofertó. El mensaje del editor debajo, con
+   una regla a la izquierda.
+3. La cifra, alineada a la derecha con ancho fijo: se comparan bajando la vista por una sola
+   columna. Debajo el precio por clip y la diferencia (−200 / +250).
+4. "Ver perfil" (secundario) y "Elegir" (primario).
+
+En el celular la cifra queda a la derecha del nombre y los botones bajan a una fila de dos.
+
+### Filas de trabajo (`TrabajoCard`, `ListaTrabajos`)
+
+Una fila por trabajo. Escritorio: `10.5rem | 1fr | auto`. La cifra a la izquierda (`cifra-s`,
+`cifra-f` desde `sm`), naranja si el trabajo está abierto y el que mira es el editor; título, meta
+(clips · modalidad · tipo · "Incluye publicación"); a la derecha el plazo ("Faltan 2 días" en
+naranja solo si es urgente, rojo si venció). Un pie opcional para estado ("3 ofertas por revisar",
+"Ya ofertaste").
+
+### Control segmentado (`.segmento`)
+
+Filtros, orden y elecciones de una opción. Caja con regla `--line2`, 4px de relleno, botones de
+32px (40px en pantallas táctiles). El activo (`aria-pressed="true"` o `aria-current="page"`) se
+invierte a papel. Con conteo cuando aporta ("Abiertos 2").
+
+En la lista del editor, los filtros viven en un `<details>` que en el celular arranca cerrado
+("Filtrar y ordenar", con el número de filtros activos): el primer trabajo tiene que verse en la
+primera pantalla.
+
+---
+
+## 5. Componentes
 
 ### PriceDisplay
-El componente más importante del producto. Regla de `PRODUCT.md`: **el total va grande y
-protagónico, el precio por clip va debajo, pequeño y gris.**
+**El total va grande y protagónico, el precio por clip va debajo, chico y gris.**
 
 ```
-Bs 1.400          ← 2.25rem, peso 900, tracking -0.04em, tabular
-70 Bs por clip · 20 clips   ← 0.875rem, --muted
+Bs 1.400                       ← .cifra, cifra-m (md) o cifra-m → cifra-l (lg)
+70 Bs por clip · 20 clips      ← text-chico, --muted
 ```
 
-En listados de trabajos el total es lo que engancha al editor. No lo empates en tamaño con
-el precio unitario, y no inviertas la jerarquía nunca.
+`acento` decide naranja o papel (sección 1). La jerarquía no se invierte ni se empata nunca.
+
+### DiferenciaPrecio
+`−200 menos que tu presupuesto` en verde, `+250 más que tu presupuesto` en ámbar, "Acepta tu
+precio" cuando es igual. `quien="el"` para la vista del editor ("el presupuesto"). `corto` deja
+la cifra visible y el resto para lector de pantalla.
 
 ### Button
 ```
-primario    bg --flame, texto --ink, peso 700, radio 4px
-            hover: bg --flame-2
-secundario  borde 1px --line-2, texto --paper
-            hover: borde --flame, texto --flame
-peligro     borde 1px, texto --muted; confirmación en modal, nunca botón rojo suelto
-:active     transform: scale(.985)
+primario    bg --flame, texto --ink, 700, radio 2px. hover --flame2
+secundario  borde --line2, texto --paper. hover borde --line3 (nunca naranja)
+quiet       solo texto --muted. hover --paper. Para lo reversible y lo que no compite
+peligro     borde rojo al 40%, texto --rojo. Solo destructivo de verdad
+alto        44px mínimo; sm 36px (44px en táctil); lg 52px
+:active     scale(.97)
 ```
-Etiquetas de 1 a 3 palabras. Una etiqueta por intención en toda la app: si "Publicar trabajo"
-es la acción, no aparece también como "Crear trabajo" en otra pantalla.
+Etiquetas de 1 a 3 palabras. Una etiqueta por intención en toda la app.
 
-### Chip de estado
-Pastilla, `0.6875rem`, peso 700, `letter-spacing .04em`, mayúsculas. Ver tabla de estados.
+### Estado (`.tag-*`, `BadgeEstadoTrabajo`)
+**Marca cuadrada de 7px más la palabra.** Nunca pastilla, nunca mayúsculas. La marca dice cuánto
+te toca:
 
-### Card / Panel
-`--ink-2`, borde 1px `--line`, radio 4px. **Sin sombra.** Hover en filas interactivas: fondo a
-`--ink-3`, no elevación.
+| Clase | Marca | Significa |
+|---|---|---|
+| `tag-accion` | naranja llena | actúa ya |
+| `tag-espera` | contorno naranja | te toca, sin apuro |
+| `tag-activo` | papel llena | vivo y confirmado |
+| `tag-curso` | contorno gris | avanza solo, no haces nada |
+| `tag-cerrado` | gris apagada | terminado |
+| `tag-problema` | roja | excepción real |
 
-Las tarjetas cuestan atención. Para agrupar contenido que no compite por jerarquía usa
-`border-top` y espacio en blanco, no una caja.
+El mismo estado pide cosas distintas según quién mira, así que `estados.js` tiene `clase` (vista
+del emprendedor y del admin) y `claseEditor`:
 
-### Input
-```
-fondo    rgba(247,245,243,.03)
-borde    1px --line-2
-foco     borde --flame, outline 2px --flame con offset 2px
-```
-Etiqueta **arriba** del campo, siempre. Texto de ayuda debajo. Error debajo del ayuda.
-Nunca placeholder como etiqueta. El placeholder debe pasar 4.5:1 contra su fondo: usa
-`--muted`, no un gris más claro.
+| Estado | Emprendedor | Editor |
+|---|---|---|
+| `abierto` | espera | espera |
+| `asignado` | activo | **acción** (ponte a editar) |
+| `en_progreso` | en curso | espera |
+| `entregado` | **acción** (revisa) | en curso |
+| `en_ajustes` | en curso | **acción** (vuelve a entregar) |
+| `completado`, `cancelado` | cerrado | cerrado |
+| `en_disputa` | problema | problema |
+
+`BadgeEstadoTrabajo` recibe `vista="editor"` en las pantallas del editor.
+
+### Chip
+Dato del trabajo (tipo, modalidad, especialidad): caja de 24px con regla `--line2`, radio 2px,
+texto gris en caja normal. `.chip-fuerte` para el dato principal. **Nunca naranja**: un chip es un
+dato, no una acción.
+
+### Meta (`Meta`)
+Una línea de datos separados por "·". Cada dato lleva su punto adelante y el punto se envuelve con
+él, así que nunca queda un "·" colgando al final de un renglón en el celular.
+
+### FilaEnlace
+Fila para un link externo (carpeta de entrega, material, certificado): título, dominio debajo,
+flecha a la derecha, "(se abre en otra pestaña)" para lector de pantalla.
+
+### Avatar
+`sm 32 · md 40 · ml 48 · lg 64 · xl 96`. Iniciales sobre `--ink3` cuando no hay foto. `ml` en el
+libro de ofertas, `xl` en el perfil público.
+
+### Panel (`.card`), cabecera de panel (`.panel-cab`), rótulo (`.rotulo`)
+Panel: `--ink2`, regla `--line`, radio 0. Cabecera: título y dato sobre una regla, como la cabeza
+de una columna. Rótulo: 13px gris en caja normal.
+
+### Input (`.field`)
+48px de alto, 16px de letra (con menos el iPhone hace zoom), regla `--line2`, foco en borde
+naranja. Etiqueta **arriba**, ayuda debajo, error debajo de la ayuda, todos con `max-w-[60ch]`.
+Nunca placeholder como etiqueta.
 
 ### StarRating
-Estrella rellena en `--flame`, número tabular al lado en `--paper`. No pintes cinco estrellas
-huecas: ocupan espacio y no aportan. Una estrella y el número basta.
+Una estrella naranja y el número tabular. Sin calificaciones: estrella apagada y "Sin
+calificaciones". Nunca cinco estrellas huecas.
 
 ### EmptyState
-Obligatorio en: trabajos disponibles sin resultados, mis postulaciones vacío, sin entregas,
-portafolio vacío, sin calificaciones. Cada uno con una frase de qué pasa y **una acción
-sugerida**. Nunca una ilustración genérica ni un icono gigante centrado.
+Obligatorio en toda lista que puede estar vacía. Título, una frase de qué pasa y **una acción**.
+Alineado a la izquierda, sin icono gigante.
 
 ### Skeleton
-Bloques con la forma del contenido final, `rgba(247,245,243,.05)`, brillo que recorre en 1.4s.
-Nunca un spinner a pantalla completa.
+Con la forma exacta de la fila final (`SkeletonTarjetas` espeja la fila de trabajo,
+`SkeletonFilas` la de oferta, con su avatar). Nunca un spinner a pantalla completa.
 
 ---
 
-## 5. Estructura
+## 6. Estructura
 
-- **Escritorio:** barra lateral fija de 220px en `--ink-2`, contenido a la derecha.
-- **Móvil:** navegación inferior fija, 4 destinos máximo, misma superficie.
-- **Mobile-first obligatorio.** `PRODUCT.md` lo registra como restricción de producto: los
-  editores entran casi siempre desde el celular. Diseña la pantalla del editor en 375px
-  primero y expándela después.
-- Altura de la barra superior: 64px máximo.
-- Usa `min-h-[100dvh]`, nunca `h-screen`. En Safari iOS la barra de direcciones rompe `h-screen`.
+- **Barra superior de 56px** (`h-14`), pegada arriba, `--ink` al 95% con desenfoque: logo,
+  secciones (desde `lg`), cuenta y "Salir".
+- **Celular y tablet (< `lg`):** navegación inferior fija con la sección activa marcada por una
+  regla naranja arriba. 4 destinos máximo.
+- Contenido hasta 1280px (`max-w-content`). Título de página con `Encabezado`: `h1` de 28px,
+  40px desde `sm`, bajada gris de hasta 60 caracteres.
+- **Detalles:** contenido a la izquierda y una columna de 320-360px a la derecha con el precio y la
+  acción, pegada al hacer scroll. En el celular la columna va debajo, **salvo en el detalle del
+  editor**, donde el precio y "Aceptar precio / Poner mi precio" van primero: es lo que vino a
+  decidir.
+- **Mobile-first obligatorio.** Los editores entran casi siempre desde el celular: las pantallas
+  del editor se diseñan en 375px primero.
+- `min-h-dvh`, nunca `h-screen`.
 
 ---
 
-## 6. Movimiento
+## 7. Movimiento
 
-La app es modo **operar**, no modo **persuadir**. Aquí el movimiento sirve al feedback y a la
-continuidad, no a la voz de marca. La landing puede permitirse una secuencia coreografiada;
-la app no.
+La app es modo **operar**: el movimiento sirve al feedback y a la continuidad.
 
+```css
+--salida: cubic-bezier(.16, 1, .3, 1);   /* la única curva */
+--rapido: 140ms;   /* hover, pulsación, cambio de color */
+--normal: 220ms;   /* cambio de estado */
+--entra:  320ms;   /* algo aparece */
 ```
-100-150 ms   feedback inmediato (pulsación, hover)
-150-300 ms   cambio de estado rutinario
-300-500 ms   transición de layout, modal, cambio de vista
-```
 
-Curva: `cubic-bezier(.16, 1, .3, 1)`. Sin rebote, sin elástico.
+Lo que se mueve, y nada más:
+
+1. **Filas que llegan** (`.entra`): suben 8px y aparecen, con 40ms de escalón por índice, tope en 8.
+   Solo en la carga; la fila se puede tocar desde el primer frame.
+2. **Elegir una oferta:** mientras se confirma, las demás bajan a 40% de opacidad en 220ms. Queda
+   claro cuál se va.
+3. **Contraoferta:** el marcador se desplaza sobre la escala mientras el editor escribe.
+4. **Modales** entran con `.rise` y salen con `.sale` (160ms), simétricos. Los toasts entran con `.rise`.
+5. **Botones:** `scale(.97)` al presionar.
 
 Reglas duras:
-- Anima solo `transform` y `opacity`. Nunca `width`, `height`, `top`, `left`.
-- Nada de `window.addEventListener('scroll')`. Usa `IntersectionObserver` o
-  animaciones dirigidas por scroll de CSS.
-- Toda animación necesita su alternativa bajo `@media (prefers-reduced-motion: reduce)`.
-- **El contenido nunca puede depender de JavaScript para ser visible.** Nada de `opacity: 0`
-  esperando un observer: en un renderizador headless o una pestaña en segundo plano ese
-  evento no llega y la pantalla se publica en blanco.
-- Ningún bucle infinito decorativo. Si añades uno, debe pausarse fuera de pantalla.
-
-Momentos que sí merecen movimiento en la app:
-1. La oferta aceptada al elegir un editor (cambio de estado, y es la decisión más importante).
-2. La previsualización en vivo del total mientras el editor escribe su contraoferta.
-3. La entrada de una postulación nueva en la lista.
+- Solo `transform` y `opacity`. Nunca `width`, `height`, `top`, `left`.
+- Todo anima de visible a visible (`both`): si la animación no corre, el contenido igual se ve.
+- `prefers-reduced-motion`: el desplazamiento vale 0 y las entradas quedan como fundido. No se
+  apaga todo: el cambio de estado se tiene que seguir viendo.
+- Sin transiciones entre rutas ni en la navegación: se usan cientos de veces al día.
+- Ningún bucle decorativo. El único bucle es `.dot-live`, sobre estado real.
 
 ---
 
-## 7. Lo que no se hace
+## 8. Lo que no se hace
 
-Estos patrones están prohibidos en la app, no solo en la landing. Son las firmas que hacen
-que un producto se lea como generado, y el objetivo declarado del rediseño es lo contrario.
-
-- **Texto con degradado.** `background-clip: text` no se usa. El énfasis viene del peso o del color sólido.
-- **Halos de color.** Un `box-shadow` naranja difuso detrás de una tarjeta o un precio.
-- **Negro puro** `#000000` y blanco puro `#FFFFFF`. Matan la profundidad.
-- **Rejilla decorativa de fondo.** Líneas de 1px en dos ejes solo si la superficie es un lienzo real.
-- **Tarjetas idénticas repetidas** con icono, título y texto como estructura de una pantalla.
-- **Etiqueta en mayúsculas con tracking encima de cada sección.** Como mucho una por pantalla.
-- **Numeración decorativa** `01 / 02 / 03` salvo que el orden cargue información que el usuario necesita.
-- **Em-dash** (`—`) en cualquier texto visible. Usa punto, coma, paréntesis o guion normal.
-- **Nombres genéricos** en datos de ejemplo. Usa nombres bolivianos reales y verosímiles
-  (Camila Rojas, Diego Peñaranda, Mariana Ortuño), nunca "Juan Pérez" ni "Usuario 1".
-- **Cifras falsamente precisas.** Sin datos reales detrás, no inventes porcentajes ni promedios.
-  `PRODUCT.md` lo registra como principio: métricas reales o ninguna.
+- **Texto con degradado**, **halos de color**, **sombras**.
+- **Negro puro** `#000000` y **blanco puro** `#FFFFFF`.
+- **Tarjetas idénticas repetidas** como estructura de una pantalla. Una lista es filas.
+- **Rejilla de tarjetas de estadísticas.** Las métricas van en una rejilla reglada con una cola
+  de "Te toca" arriba.
+- **Mayúsculas con tracking** en rótulos, estados o secciones.
+- **Pastillas.** El estado es marca cuadrada; el chip es caja recta.
+- **Naranja en lo seleccionado, en chips o en links.** Ver sección 1.
+- **Rojo en acciones reversibles.**
+- **Numeración decorativa.** Solo cuando el orden es información (los pasos 01 a 05 de Publicar
+  sí lo son).
+- **Em-dash** (`—`) en texto visible.
+- **Emojis, stickers, ilustraciones genéricas.** La energía viene de la escala.
+- **Nombres genéricos** en datos de ejemplo. Nombres bolivianos verosímiles.
+- **Cifras falsamente precisas.** Sin datos, "-" con la razón debajo.
+  Métricas reales o ninguna.
 
 ---
 
-## 8. Copy
+## 9. Copy
 
 Español latino neutro, tuteo, frases cortas. Un solo registro en todo el producto.
 
-Los controles nombran su acción: "Aceptar oferta", no "Continuar". Los errores nombran el
-problema y la salida: "No pudimos subir el archivo. Pesa más de 500 KB, comprímelo e intenta
-de nuevo", no "Ocurrió un error".
+Los controles nombran su acción: "Elegir", "Aceptar precio", "Poner mi precio", "Aprobar y liberar
+pago". Los errores nombran el problema y la salida.
 
 No prometas ingresos concretos a los editores, en ninguna pantalla.
 
 ---
 
-## 9. Referencia viva
+## 10. Referencia viva y decisiones que no se reabren
 
-La landing en `landing-cliperos/index.html` usa estos mismos tokens en CSS plano, más GSAP para
-el movimiento (sección 11). Sirve como referencia ejecutable: el simulador del hero, el panel
-de estados del trabajo, los chips y el `PriceDisplay` ya están construidos y verificados en
-contraste. Cuando dudes de cómo se ve algo, ábrela.
+### Ver las pantallas sin cuenta: modo muestra
 
----
-
-## 10. Estado de la migración de la app
-
-**No empieces la migración de cero: la capa de tokens ya está hecha.** Esto se aplicó
-directamente sobre `app-cliperos/` el 29 de julio. Verificado: cero hex de la paleta retirada,
-cero clases violeta, cero degradados de marca en `src/`.
-
-### Ya está hecho, no lo repitas
-
-| Archivo | Qué se hizo |
-|---|---|
-| `tailwind.config.js` | Tokens nuevos + alias heredados + radio aplastado a 4px + Satoshi |
-| `src/index.css` | Sistema completo reescrito. Mismos nombres de clase, valores nuevos |
-| `src/lib/estados.js` | Seis tratamientos nombrados. Verde y ámbar retirados de los estados |
-| `index.html` | theme-color, favicon, fondo, noscript y carga de Satoshi |
-| 3 componentes | Degradados cian a violeta cambiados por naranja sólido |
-
-### Cómo funcionan los alias
-
-Las clases que ya existen en `src/` (`bg-base`, `bg-surf`, `text-mut`, `text-cy`, `bg-cy/10`)
-**siguen funcionando y ya pintan los colores nuevos**, porque el config las redefine:
+`src/dev/muestra.js` es un cliente de Supabase falso con datos de ejemplo, **solo en desarrollo**
+(`import.meta.env.DEV`; no entra al build de producción, verificado buscando sus datos en `dist/`).
 
 ```
-base → ink #0B0907      surf → ink2 #131110     surf2 → ink3 #1C1917
-mut  → muted #A39D98    cy   → flame #FF5A1F    vi    → muted (no hay segundo acento)
-ok   → verde #4ADE80    warn → ambar #FBBF24    bad   → rojo  #F87171
+npm run dev
+http://localhost:5173/?muestra=cliente    → Valeria Rojas, emprendedora, con 5 trabajos
+http://localhost:5173/?muestra=editor     → Mateo Quispe, editor aprobado
+http://localhost:5173/?muestra=admin      → panel de admin
+http://localhost:5173/?muestra=salir      → vuelve al Supabase real
 ```
 
-Quedan unas 262 apariciones de estos alias. **No hagas un reemplazo masivo**: renómbralas al
-nombre nuevo solo cuando toques ese archivo por otra razón. Cuando no quede ninguna, borra el
-bloque de alias del config. Un barrido global de 262 puntos sin motivo es riesgo sin ganancia.
+El modo queda guardado en la pestaña (`sessionStorage`). Las escrituras no se guardan. Sirve para
+revisar diseño; no prueba permisos (RLS) ni flujos reales.
 
-### Lo que faltaba, y cómo quedó
+### La landing
 
-Cerrado el 29 de julio de 2026. El build compila limpio en 123 módulos.
-
-1. **`npm install`.** Resuelto.
-2. **Forma de los componentes de `src/components/ui/`.** Revisada contra la sección 4.
-   `StarRating` era el peor caso: pintaba cinco estrellas y además en ámbar, que es color
-   reservado al precio. Ahora es una estrella naranja y el número tabular. `PriceDisplay` pasó
-   a `2.25rem` peso 900 con el unitario en `0.875rem` gris. `Skeleton` espeja las medidas
-   reales del contenido. `EmptyState` perdió el icono centrado. `Button` ya estaba bien.
-3. **Estados vacíos.** Los cinco, hechos. El de "todavía nadie ofertó" prometía una acción que
-   no existía, así que se construyó: un modal para corregir precio y material mientras el
-   trabajo sigue abierto, que son las dos causas reales de una publicación sin ofertas.
-4. **Verde y ámbar.** Una auditoría encontró 18 usos fuera de la diferencia de precio (éxito en
-   toasts, depósito confirmado, plazos urgentes, "sin comisión"). Todos reasignados. Ver la
-   regla al final de esta sección.
+`landing-cliperos/index.html` usa la misma paleta y Satoshi en CSS plano, más GSAP (sección 11).
+Su forma es distinta a propósito: radio de 4px y chips pastilla.
 
 ### Satoshi se queda en el CDN. No la autoalojes
 
-Estaba anotado como mejora pendiente y **se decidió en contra tras leer la licencia.**
-
 La EULA de Fontshare (Indian Type Foundry, cláusula 02) lista subir la fuente a un servidor
 público entre las formas de distribución prohibidas, y exige consentimiento escrito para
-transmitirla por Internet en font serving. La misma licencia, en cambio, describe la API de
-Fontshare como la vía por la que el archivo viaja desde los servidores de ITF sin que nosotros
-lo alojemos: es decir, la ruta que ya usamos es la única sin zona gris.
+transmitirla por Internet en font serving. La misma licencia describe la API de Fontshare como
+la vía por la que el archivo viaja desde los servidores de ITF sin que nosotros lo alojemos: la
+ruta que ya usamos es la única sin zona gris.
 
-La redacción se contradice, porque el paquete de descarga trae una carpeta `WEB/` con
-instrucciones de autoalojamiento firmadas por ITF. Ante esa ambigüedad, en un producto por el
-que va a pasar dinero real no vale la pena ganar unos cientos de milisegundos.
+La redacción se contradice (el paquete trae una carpeta `WEB/` con instrucciones de
+autoalojamiento), y ante esa ambigüedad, en un producto por el que pasa dinero real, no vale la
+pena ganar unos cientos de milisegundos. `preconnect` a **los dos** hosts (`api.` y
+`cdn.fontshare.com`). Si algún día se quiere el rendimiento sin la duda, pedir consentimiento
+escrito a ITF lo resuelve.
 
-Lo que sí se hizo: `preconnect` a **los dos** hosts (`api.` y `cdn.fontshare.com`). El CSS sale
-del primero y el `.woff2` del segundo, y ese salto no arranca hasta que vuelve el primero;
-faltaba la mitad. Está aplicado en la app y en la landing, con la nota larga en
-`app-cliperos/index.html`.
+### Verde y ámbar no vuelven a los estados
 
-Si algún día quieres el rendimiento sin la duda, la cláusula pide consentimiento escrito del
-licenciante: pedirlo a ITF lo resuelve de raíz.
+`estados.js` usó una vez verde para `completado` y ámbar para `entregado`. En el libro de ofertas
+conviven estados y diferencias de precio: si el verde significa dos cosas, nadie sabe cuál está
+leyendo. El naranja marca lo que necesita atención ahora, la tinta neutra lo que avanza solo, lo
+apagado lo cerrado.
 
-Los `.otf` y `.ttf` del paquete sí se pueden instalar y usar para diseñar sin discusión alguna.
+### Los alias de la paleta vieja ya no existen
 
-### Una regla que ya se rompió una vez
-
-`estados.js` usaba verde para `completado` y ámbar para `entregado`. En la lista de
-postulaciones conviven los estados y las diferencias de precio: si el verde significa dos cosas,
-el editor no sabe cuál está leyendo. **Verde y ámbar no vuelven a los estados.** El naranja
-marca lo que necesita atención ahora, la tinta neutra lo que avanza solo, lo plano lo cerrado.
+`bg-base`, `text-cy`, `text-mut` y compañía se migraron y se borraron del config en diciembre de
+2026. Usa `ink`, `ink2`, `ink3`, `paper`, `muted`, `flame`, `line`, `line2`, `line3`.
 
 ---
 
 ## 11. Landing: portón y dos lados
 
-Rediseño de septiembre de 2026. **La app no cambia**: esta sección aplica solo a
-`landing-cliperos/`. Todo lo anterior (paleta, tipografía, forma, prohibiciones, copy) sigue vigente.
+Rediseño de septiembre de 2026. Esta sección aplica solo a `landing-cliperos/`. La paleta, la
+tipografía, las prohibiciones y el copy de arriba siguen vigentes; **la forma no**: la landing usa
+radio de 4px en todo y chips de estado en pastilla, no las esquinas rectas de la app.
 
 ### Arquitectura
 

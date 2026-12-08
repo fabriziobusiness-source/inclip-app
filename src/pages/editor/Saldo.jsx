@@ -7,7 +7,6 @@ import { dinero, fecha } from '../../lib/formato';
 import { METODOS_COBRO, MARCA } from '../../config';
 
 import { Encabezado } from '../../components/Layout';
-import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Modal from '../../components/ui/Modal';
 import Input, { Select, Textarea } from '../../components/ui/Input';
@@ -116,88 +115,86 @@ export default function Saldo() {
         <SkeletonFilas cantidad={3} />
       ) : (
         <>
-          <div className="mb-4 grid gap-3 sm:grid-cols-3">
-            <Card className="p-5">
-              <p className="text-[11.5px] uppercase tracking-wide text-mut">Disponible</p>
-              <p className="num mt-1.5 text-[30px] font-extrabold leading-none tight text-cy">
+          {/* ── La cifra: lo que ya es tuyo ── */}
+          <section className="border-b border-line pb-8">
+            <p className="rotulo">Disponible para retirar</p>
+            <div className="mt-3 flex flex-wrap items-end justify-between gap-x-8 gap-y-5">
+              <p className="cifra text-cifra-l sm:text-cifra-xl">
                 {dinero(retirable)}
               </p>
-              <p className="mt-2 text-[12.5px] text-mut">Ya es tuyo. Puedes pedirlo cuando quieras.</p>
-            </Card>
+              <Button tamano="lg" onClick={() => setModal(true)} disabled={retirable <= 0}>
+                Retirar
+              </Button>
+            </div>
+            <p className="mt-3 max-w-md text-chico text-muted">
+              {retirable > 0
+                ? 'Ya es tuyo. Pídelo cuando quieras y te lo transferimos.'
+                : 'Aparece cuando un cliente aprueba tu entrega.'}
+            </p>
 
-            <Card className="p-5">
-              <p className="text-[11.5px] uppercase tracking-wide text-mut">En trámite</p>
-              <p className="num mt-1.5 text-[30px] font-extrabold leading-none tight text-paper">
-                {dinero(s.en_tramite)}
-              </p>
-              <p className="mt-2 text-[12.5px] text-mut">Ya lo pediste. Estamos transfiriendo.</p>
-            </Card>
-
-            <Card className="p-5">
-              <p className="text-[11.5px] uppercase tracking-wide text-mut">Retenido</p>
-              <p className="num mt-1.5 text-[30px] font-extrabold leading-none tight text-paper">
-                {dinero(s.retenido)}
-              </p>
-              <p className="mt-2 text-[12.5px] text-mut">
-                De trabajos en curso. Se libera cuando el cliente aprueba.
-              </p>
-            </Card>
-          </div>
-
-          <div className="mb-6">
-            <Button onClick={() => setModal(true)} disabled={retirable <= 0}>
-              Solicitar retiro
-            </Button>
-            {retirable <= 0 && (
-              <p className="mt-2 text-[12.5px] text-mut">
-                Todavía no tienes saldo disponible. Aparece cuando un cliente aprueba tu entrega.
-              </p>
-            )}
-          </div>
+            <dl className="mt-8 grid max-w-xl grid-cols-2 border-t border-line">
+              <div className="border-r border-line py-4 pr-4">
+                <dt className="rotulo">En trámite</dt>
+                <dd className="cifra mt-1.5 text-cifra-s">{dinero(s.en_tramite)}</dd>
+                <dd className="mt-1 text-micro text-muted">Ya lo pediste, estamos transfiriendo.</dd>
+              </div>
+              <div className="py-4 pl-4">
+                <dt className="rotulo">Retenido</dt>
+                <dd className="cifra mt-1.5 text-cifra-s">{dinero(s.retenido)}</dd>
+                <dd className="mt-1 text-micro text-muted">De trabajos en curso. Se libera al aprobar.</dd>
+              </div>
+            </dl>
+          </section>
 
           {/* ── Retiros ── */}
           {datos?.retiros?.length > 0 && (
-            <section className="mb-6">
-              <h2 className="mb-3 text-[13px] font-medium uppercase tracking-wide text-mut">Retiros</h2>
-              <div className="space-y-2">
+            <section className="mt-10">
+              <h2 className="mb-3 text-h3 font-bold">Retiros</h2>
+              <div className="border-y border-line">
                 {datos.retiros.map((r) => (
-                  <Card key={r.id} className="flex flex-wrap items-center justify-between gap-3 p-4">
+                  <div key={r.id} className="fila grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-6 px-3 py-4 sm:px-4">
                     <div className="min-w-0">
-                      <p className="num text-[16px] font-semibold">{dinero(r.monto)}</p>
-                      <p className="mt-0.5 text-[12.5px] text-mut">
-                        {r.metodo} · solicitado {fecha(r.creado_en)}
+                      <BadgeEstadoRetiro estado={r.estado} />
+                      <p className="mt-1.5 text-etiqueta text-muted">
+                        {r.metodo} · pedido el {fecha(r.creado_en)}
                       </p>
-                      {r.nota_admin && <p className="mt-1 text-[12.5px] text-mut">{r.nota_admin}</p>}
+                      {r.nota_admin && <p className="mt-1 text-etiqueta text-muted">{r.nota_admin}</p>}
                     </div>
-                    <BadgeEstadoRetiro estado={r.estado} />
-                  </Card>
+                    <p className="cifra text-h2">{dinero(r.monto)}</p>
+                  </div>
                 ))}
               </div>
             </section>
           )}
 
-          {/* ── Movimientos ── */}
-          <section>
-            <h2 className="mb-3 text-[13px] font-medium uppercase tracking-wide text-mut">Movimientos</h2>
+          {/* ── Libro de movimientos ── */}
+          <section className="mt-10">
+            <h2 className="mb-3 text-h3 font-bold">Movimientos</h2>
             {datos?.movimientos?.length ? (
-              <Card className="divide-y divide-white/[0.06]">
-                {datos.movimientos.map((m) => (
-                  <div key={m.id} className="flex flex-wrap items-center justify-between gap-3 px-4 py-3.5">
-                    <div className="min-w-0">
-                      <p className="truncate text-[13.5px]">{m.detalle || m.tipo}</p>
-                      <p className="mt-0.5 text-[12px] text-mut">{fecha(m.creado_en)}</p>
-                    </div>
-                    <p
-                      className={`num shrink-0 text-[14.5px] font-semibold ${
-                        Number(m.monto) < 0 ? 'text-muted' : 'text-paper'
-                      }`}
+              <div className="border-y border-line">
+                {datos.movimientos.map((m) => {
+                  const sale = Number(m.monto) < 0;
+                  return (
+                    <div
+                      key={m.id}
+                      className="fila grid grid-cols-[minmax(0,1fr)_auto] items-baseline gap-x-6 px-3 py-3.5 sm:grid-cols-[7rem_minmax(0,1fr)_auto] sm:px-4"
                     >
-                      {Number(m.monto) < 0 ? '−' : '+'}
-                      {dinero(Math.abs(Number(m.monto)), { conSimbolo: false })}
-                    </p>
-                  </div>
-                ))}
-              </Card>
+                      <p className="num hidden text-etiqueta text-muted sm:block">{fecha(m.creado_en, { corto: true })}</p>
+                      <div className="min-w-0">
+                        <p className="truncate text-chico font-bold">{m.detalle || m.tipo}</p>
+                        <p className="truncate text-micro text-muted">
+                          <span className="sm:hidden">{fecha(m.creado_en, { corto: true })} · </span>
+                          {m.trabajos?.titulo || 'Sin trabajo asociado'}
+                        </p>
+                      </div>
+                      <p className={`num shrink-0 text-cuerpo font-bold ${sale ? 'text-muted' : 'text-paper'}`}>
+                        {sale ? '−' : '+'}
+                        {dinero(Math.abs(Number(m.monto)), { conSimbolo: false })}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
             ) : (
               <EmptyState
                 titulo="Sin movimientos todavía"

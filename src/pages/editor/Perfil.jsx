@@ -6,7 +6,7 @@ import { useDatos } from '../../hooks/useDatos';
 import { subirImagen, subirCertificado } from '../../lib/imagenes';
 import { useToast } from '../../components/ui/Toast';
 import { PAIS, ESPECIALIDADES, PLATAFORMAS_PORTAFOLIO, MARCA, MODALIDADES, VERIFICACION, CERTIFICADO } from '../../config';
-import { normalizarUrl, dominioDe } from '../../lib/formato';
+import { normalizarUrl, dominioDe, miniaturaYoutube } from '../../lib/formato';
 
 import { Encabezado } from '../../components/Layout';
 import Card from '../../components/ui/Card';
@@ -185,7 +185,7 @@ export default function Perfil() {
 
       <AvisoPerfil className="mb-5" />
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_300px] lg:items-start">
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-10">
         <form onSubmit={guardar} className="space-y-4" noValidate>
           <Card className="space-y-5 p-5">
             <div className="flex flex-wrap items-center gap-4">
@@ -201,7 +201,7 @@ export default function Perfil() {
                     disabled={subiendo}
                   />
                 </label>
-                <p className="mt-1.5 max-w-[220px] text-[12px] leading-relaxed text-mut">
+                <p className="mt-1.5 max-w-[220px] text-micro leading-relaxed text-muted">
                   Con cara se contrata más que con un logo. La comprimimos antes de subirla.
                 </p>
               </div>
@@ -240,8 +240,8 @@ export default function Perfil() {
 
           <Card className="space-y-5 p-5">
             <div>
-              <h2 className="text-[15px] font-semibold tight">Qué modalidades trabajas</h2>
-              <p className="mt-1 text-[13px] leading-relaxed text-muted">
+              <h2 className="text-h3 font-bold">Qué modalidades trabajas</h2>
+              <p className="mt-1 text-etiqueta leading-relaxed text-muted">
                 Decide qué trabajos te aparecen. Puedes tener las dos activas si haces las dos.
               </p>
             </div>
@@ -257,17 +257,17 @@ export default function Perfil() {
                     onClick={() => alternarModalidad(m.valor)}
                     aria-pressed={activa}
                     title={ultima ? 'Necesitas al menos una modalidad activa' : undefined}
-                    className={`border p-4 text-left transition-colors ${
-                      activa ? 'border-flame bg-flame/[0.08]' : 'border-line2 hover:border-flame/50'
+                    className={`border p-4 text-left transition-colors duration-[140ms] ${
+                      activa ? 'border-paper bg-ink3' : 'border-line2 hover:border-line3'
                     } ${ultima ? 'cursor-default' : ''}`}
                   >
                     <span className="flex items-center justify-between gap-2">
-                      <span className={`text-[14px] font-bold ${activa ? 'text-flame' : 'text-paper'}`}>
+                      <span className="text-h3 font-black">
                         {m.etiqueta}
                       </span>
-                      <span className="text-[11px] uppercase tracking-[0.04em] text-muted">{m.apodo}</span>
+                      <span className="text-micro text-muted">{m.apodo}</span>
                     </span>
-                    <span className="mt-1.5 block text-[12.5px] leading-relaxed text-muted">
+                    <span className="mt-1.5 block text-etiqueta leading-relaxed text-muted">
                       {m.paraEditor}
                     </span>
                   </button>
@@ -276,7 +276,7 @@ export default function Perfil() {
             </div>
 
             {f.modalidades.length === 1 && (
-              <p className="text-[12.5px] leading-relaxed text-muted">
+              <p className="text-etiqueta leading-relaxed text-muted">
                 Con una sola activa ves la mitad de los trabajos. Actívala también si de verdad trabajas la otra,
                 no solo por ver más.
               </p>
@@ -284,7 +284,7 @@ export default function Perfil() {
           </Card>
 
           <Card className="space-y-5 p-5">
-            <h2 className="text-[15px] font-semibold tight">Cómo trabajas</h2>
+            <h2 className="text-h3 font-bold">Cómo trabajas</h2>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <Select etiqueta="Especialidad" value={f.especialidad} onChange={set('especialidad')}>
@@ -334,8 +334,8 @@ export default function Perfil() {
           <Card className="p-5">
             <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-[15px] font-semibold tight">Portafolio</h2>
-                <p className="mt-1 text-[13px] text-mut">
+                <h2 className="text-h3 font-bold">Portafolio</h2>
+                <p className="mt-1 text-etiqueta text-muted">
                   Pega links de tus mejores clips. No alojamos video: solo el link y una miniatura.
                 </p>
               </div>
@@ -345,42 +345,43 @@ export default function Perfil() {
             </div>
 
             {piezas?.length ? (
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-                {piezas.map((p) => (
-                  <div key={p.id} className="group relative">
-                    <a
-                      href={p.url_externa}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="block overflow-hidden rounded-xl border border-line bg-surf2 transition-colors hover:border-cy/40"
-                    >
-                      {p.miniatura_url ? (
-                        <img
-                          src={p.miniatura_url}
-                          alt={p.titulo}
-                          loading="lazy"
-                          decoding="async"
-                          className="aspect-[9/16] w-full object-cover"
-                        />
-                      ) : (
-                        <div className="flex aspect-[9/16] items-center justify-center px-3 text-center text-[12px] text-mut">
-                          {dominioDe(p.url_externa)}
-                        </div>
-                      )}
-                      <p className="truncate px-2.5 py-2 text-[12.5px]">{p.titulo}</p>
-                    </a>
-                    <button
-                      type="button"
-                      onClick={() => borrarPieza(p.id)}
-                      aria-label={`Eliminar ${p.titulo}`}
-                      className="absolute right-1.5 top-1.5 rounded-lg bg-ink/80 p-1.5 text-paper opacity-0 transition-opacity focus-visible:opacity-100 group-hover:opacity-100"
-                    >
-                      <svg viewBox="0 0 24 24" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="2.2">
-                        <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" />
-                      </svg>
-                    </button>
-                  </div>
-                ))}
+              // Filas y no mosaico: aquí se edita, y el botón de quitar tiene que
+              // verse siempre (en el celular no hay hover).
+              <div className="border-y border-line">
+                {piezas.map((p) => {
+                  const mini = p.miniatura_url || miniaturaYoutube(p.url_externa);
+                  return (
+                    <div key={p.id} className="fila flex items-center gap-3 py-3">
+                      <a
+                        href={p.url_externa}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex min-w-0 flex-1 items-center gap-3"
+                      >
+                        {mini ? (
+                          <img
+                            src={mini}
+                            alt=""
+                            loading="lazy"
+                            decoding="async"
+                            className="h-16 w-9 shrink-0 border border-line object-cover"
+                          />
+                        ) : (
+                          <span className="flex h-16 w-9 shrink-0 items-center justify-center border border-dashed border-line2 text-micro text-muted">
+                            {dominioDe(p.url_externa).slice(0, 2)}
+                          </span>
+                        )}
+                        <span className="min-w-0">
+                          <span className="block truncate text-chico font-bold hover:underline">{p.titulo}</span>
+                          <span className="block truncate text-micro text-muted">{dominioDe(p.url_externa)}</span>
+                        </span>
+                      </a>
+                      <Button variante="quiet" tamano="sm" type="button" onClick={() => borrarPieza(p.id)} aria-label={`Quitar ${p.titulo}`}>
+                        Quitar
+                      </Button>
+                    </div>
+                  );
+                })}
               </div>
             ) : (
               <EmptyState
@@ -395,10 +396,10 @@ export default function Perfil() {
         </form>
 
         {/* ── Columna lateral ── */}
-        <div className="space-y-4 lg:sticky lg:top-8">
+        <div className="space-y-4 lg:sticky lg:top-24">
           <Card className="p-5">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <h2 className="text-[15px] font-semibold tight">Tus métricas</h2>
+              <h2 className="text-h3 font-bold">Tus métricas</h2>
               <BadgeEstadoEditor estado={editor?.estado || 'pendiente'} />
             </div>
 
@@ -408,13 +409,13 @@ export default function Perfil() {
               tamano={16}
             />
 
-            <dl className="mt-4 space-y-2.5 border-t border-line pt-4 text-[13px]">
+            <dl className="mt-4 space-y-2.5 border-t border-line pt-4 text-etiqueta">
               <div className="flex justify-between gap-3">
-                <dt className="text-mut">Trabajos completados</dt>
+                <dt className="text-muted">Trabajos completados</dt>
                 <dd className="num">{editor?.trabajos_completados ?? 0}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-mut">Entregas a tiempo</dt>
+                <dt className="text-muted">Entregas a tiempo</dt>
                 <dd className="num">{puntual === null ? '-' : `${puntual}%`}</dd>
               </div>
             </dl>
@@ -425,7 +426,7 @@ export default function Perfil() {
               mirando el portafolio: si quien va a editar es de verdad esta
               persona. Por eso la entrevista es en vivo. */}
           <Card className="p-5">
-            <h2 className="text-[15px] font-semibold tight">Verificación</h2>
+            <h2 className="text-h3 font-bold">Verificación</h2>
 
             {editor?.verificado ? (
               <>
@@ -433,7 +434,7 @@ export default function Perfil() {
                   <SelloVerificado tamano={18} conTexto />
                   {editor.certificado_ia && <SelloIA />}
                 </div>
-                <p className="mt-3 text-[13px] leading-relaxed text-muted">
+                <p className="mt-3 text-etiqueta leading-relaxed text-muted">
                   {editor.certificado_ia
                     ? 'Tu perfil lleva el check y la certificación de IA. Aparecen junto a tu nombre en cada oferta que envías.'
                     : 'Tu perfil lleva el check. Si quieres además la certificación de IA, escríbenos y agendamos otra llamada.'}
@@ -441,21 +442,21 @@ export default function Perfil() {
               </>
             ) : editor?.estado_verificacion === 'solicitada' ? (
               <>
-                <p className="mt-2 text-[13px] leading-relaxed text-muted">
+                <p className="mt-2 text-etiqueta leading-relaxed text-muted">
                   Tu solicitud está en cola. Te escribimos por {VERIFICACION.CANAL} para agendar la videollamada.
                 </p>
                 {editor.whatsapp && (
-                  <p className="num mt-2 text-[12.5px] text-muted">Te contactamos al {editor.whatsapp}</p>
+                  <p className="num mt-2 text-etiqueta text-muted">Te contactamos al {editor.whatsapp}</p>
                 )}
               </>
             ) : (
               <>
-                <p className="mt-2 text-[13px] leading-relaxed text-muted">
+                <p className="mt-2 text-etiqueta leading-relaxed text-muted">
                   El check confirma que quien edita eres tú y no un tercero. Es una videollamada corta por{' '}
                   {VERIFICACION.CANAL} con un par de pruebas en vivo.
                   {VERIFICACION.GRATIS && ' No cuesta nada.'}
                 </p>
-                <p className="mt-2 text-[13px] leading-relaxed text-muted">
+                <p className="mt-2 text-etiqueta leading-relaxed text-muted">
                   En la misma llamada puedes certificar que dominas herramientas de IA en tu flujo.
                 </p>
 
@@ -476,7 +477,7 @@ export default function Perfil() {
                 </Button>
 
                 {!perfilEditorListo && (
-                  <p className="mt-2 text-[12px] text-muted">
+                  <p className="mt-2 text-micro text-muted">
                     Completa tu perfil primero: en la llamada revisamos lo que tienes publicado.
                   </p>
                 )}
@@ -486,7 +487,7 @@ export default function Perfil() {
             {/* Alumnos del Método: el PDF es evidencia para la llamada, no
                 otorga nada por sí solo. */}
             <div className="mt-4 border-t border-line pt-4">
-              <p className="text-[13px] leading-relaxed text-muted">
+              <p className="text-etiqueta leading-relaxed text-muted">
                 ¿Eres alumno del {CERTIFICADO.NOMBRE_METODO} de Fabrizio Vincenti? Adjunta tu certificado en PDF y lo
                 revisamos en la llamada.
               </p>
@@ -495,7 +496,7 @@ export default function Perfil() {
                   href={editor.certificado_url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-2 block text-[12.5px] font-medium text-flame hover:underline"
+                  className="enlace mt-2 inline-block text-etiqueta font-bold"
                 >
                   Ver el certificado que adjuntaste
                 </a>
@@ -514,16 +515,16 @@ export default function Perfil() {
           </Card>
 
           <Card className="p-5">
-            <h2 className="text-[15px] font-semibold tight">Tu cuenta</h2>
-            <p className="mt-2 break-all text-[13px] text-mut">{usuario?.email}</p>
+            <h2 className="text-h3 font-bold">Tu cuenta</h2>
+            <p className="mt-2 break-all text-etiqueta text-muted">{usuario?.email}</p>
             <Button variante="ghost" tamano="sm" className="mt-4 w-full" onClick={salir}>
               Cerrar sesión
             </Button>
           </Card>
 
           <Card className="p-5">
-            <h2 className="text-[15px] font-semibold tight">¿Dudas?</h2>
-            <p className="mt-2 text-[13px] leading-relaxed text-mut">
+            <h2 className="text-h3 font-bold">¿Dudas?</h2>
+            <p className="mt-2 text-etiqueta leading-relaxed text-muted">
               Escríbenos si algo no cuadra con un trabajo, un pago o tu aprobación.
             </p>
             <Button variante="ghost" tamano="sm" className="mt-4 w-full" href={`https://wa.me/${MARCA.WHATSAPP}`}>
@@ -715,7 +716,7 @@ function ModalPieza({ abierto, onCerrar, usuarioId, orden, onListo }) {
         />
 
         <div>
-          <span className="mb-1.5 block text-[13px] font-medium">Miniatura</span>
+          <span className="mb-1.5 block text-etiqueta font-bold">Miniatura</span>
           <label className="btn btn-ghost btn-sm cursor-pointer">
             {miniatura ? 'Cambiar imagen' : 'Elegir imagen'}
             <input
@@ -725,7 +726,7 @@ function ModalPieza({ abierto, onCerrar, usuarioId, orden, onListo }) {
               onChange={(e) => setMiniatura(e.target.files?.[0] || null)}
             />
           </label>
-          <p className="mt-1.5 text-[12.5px] text-mut">
+          <p className="mt-1.5 text-etiqueta text-muted">
             {miniatura ? miniatura.name : 'Opcional. Sin miniatura mostramos solo el link.'}
           </p>
         </div>

@@ -50,9 +50,9 @@ export function ToastProvider({ children }) {
           {avisos.map((a) => (
             <div
               key={a.id}
-              className={`card rise pointer-events-auto flex w-full max-w-sm items-start gap-3 bg-ink3 px-4 py-3 text-[0.9375rem] ${ESTILOS[a.tipo]}`}
+              className={`card rise pointer-events-auto flex w-full max-w-sm items-start gap-3 border-line2 bg-ink3 px-4 py-3 text-chico ${ESTILOS[a.tipo]}`}
             >
-              <span className="mt-[7px] h-1.5 w-1.5 shrink-0 rounded-full bg-current" aria-hidden="true" />
+              <span className="mt-1.5 h-[7px] w-[7px] shrink-0 bg-current" aria-hidden="true" />
               <span className="min-w-0 flex-1 text-paper">{a.mensaje}</span>
               <button
                 type="button"

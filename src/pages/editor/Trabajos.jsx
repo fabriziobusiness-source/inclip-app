@@ -1,12 +1,11 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { useAuth } from '../../hooks/useAuth';
 import { supabase } from '../../lib/supabase';
 import { useDatos } from '../../hooks/useDatos';
 import { TIPOS_TRABAJO, MODALIDADES, infoModalidad } from '../../config';
 import { Encabezado } from '../../components/Layout';
-import TrabajoCard from '../../components/TrabajoCard';
-import Card from '../../components/ui/Card';
+import TrabajoCard, { ListaTrabajos } from '../../components/TrabajoCard';
 import Button from '../../components/ui/Button';
 import { Select } from '../../components/ui/Input';
 import EmptyState from '../../components/ui/EmptyState';
@@ -28,6 +27,15 @@ export default function Trabajos() {
   const [orden, setOrden] = useState('reciente');
   const [publicacion, setPublicacion] = useState('');
   const [modalidad, setModalidad] = useState('');
+  const [filtrosAbiertos, setFiltrosAbiertos] = useState(() => window.matchMedia('(min-width: 640px)').matches);
+  // En escritorio el resumen plegable no se muestra: si la ventana crece, se abren solos.
+  useEffect(() => {
+    const mq = window.matchMedia('(min-width: 640px)');
+    const alCambiar = (e) => e.matches && setFiltrosAbiertos(true);
+    mq.addEventListener('change', alCambiar);
+    return () => mq.removeEventListener('change', alCambiar);
+  }, []);
+  const filtrosActivos = [tipo, publicacion, modalidad].filter(Boolean).length + (orden !== 'reciente' ? 1 : 0);
 
   // Las modalidades que este editor declaró trabajar. La base rechaza ofertar
   // fuera de ellas, así que mostrarle esos trabajos solo sería hacerle perder
@@ -71,7 +79,23 @@ export default function Trabajos() {
       <AvisoPerfil className="mb-5" />
       <GrupoEditores className="mb-5" />
 
-      <Card className={`mb-5 grid gap-3 p-4 ${misModalidades.length > 1 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
+      {/* En el celular los filtros arrancan plegados: lo primero que tiene que
+          ver el editor son los trabajos, no cuatro desplegables. */}
+      <details
+        className="group mb-8 border-y border-line sm:border-0"
+        open={filtrosAbiertos}
+        onToggle={(e) => setFiltrosAbiertos(e.currentTarget.open)}
+      >
+        <summary className="flex min-h-[48px] cursor-pointer list-none items-center justify-between gap-3 text-chico font-bold sm:hidden [&::-webkit-details-marker]:hidden">
+          <span>
+            Filtrar y ordenar
+            {filtrosActivos > 0 && <span className="num ml-2 text-muted">{filtrosActivos} activo{filtrosActivos === 1 ? '' : 's'}</span>}
+          </span>
+          <svg viewBox="0 0 24 24" className="h-4 w-4 text-muted transition-transform duration-[220ms] group-open:rotate-180" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+            <path d="M6 9l6 6 6-6" strokeLinecap="round" strokeLinejoin="round" />
+          </svg>
+        </summary>
+      <div className={`grid grid-cols-2 gap-3 pb-4 sm:pb-0 ${misModalidades.length > 1 ? 'sm:grid-cols-4' : 'sm:grid-cols-3'}`}>
         {/* Este filtro solo aparece si de verdad hay algo que filtrar: con una
             sola modalidad activa sería un desplegable de una opción. */}
         {misModalidades.length > 1 && (
@@ -101,7 +125,8 @@ export default function Trabajos() {
         </Select>
 
         <Select etiqueta="Ordenar por" value={orden} onChange={(e) => setOrden(e.target.value)} opciones={ORDENES} />
-      </Card>
+      </div>
+      </details>
 
       {error && <Aviso tipo="error" className="mb-4">{error}</Aviso>}
 
@@ -122,27 +147,25 @@ export default function Trabajos() {
         />
       ) : (
         <>
-          <p className="mb-3 text-[13px] text-mut">
-            {trabajos.length} trabajo{trabajos.length === 1 ? '' : 's'} abierto
-            {trabajos.length === 1 ? '' : 's'}
+          <p className="rotulo mb-3">
+            <span className="num font-bold text-paper">{trabajos.length}</span> trabajo{trabajos.length === 1 ? '' : 's'}{' '}
+            abierto{trabajos.length === 1 ? '' : 's'} para ti
           </p>
-          <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {trabajos.map((t) => {
+          <ListaTrabajos>
+            {trabajos.map((t, i) => {
               const yaOferte = (t.postulaciones || []).some((p) => p.editor_id === usuario.id);
               return (
                 <TrabajoCard
                   key={t.id}
+                  i={i}
                   trabajo={t}
                   to={`/editor/trabajos/${t.id}`}
-                  pie={
-                    yaOferte ? (
-                      <span className="text-[12.5px] font-medium text-cy">Ya ofertaste aquí</span>
-                    ) : null
-                  }
+                  // Solo se ve la oferta propia (RLS): no hay conteo de las ajenas que mostrar.
+                  pie={yaOferte ? <span className="tag tag-espera">Ya ofertaste</span> : null}
                 />
               );
             })}
-          </div>
+          </ListaTrabajos>
         </>
       )}
     </>

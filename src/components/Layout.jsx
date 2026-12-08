@@ -1,9 +1,14 @@
+import { Suspense } from 'react';
 import { NavLink, Outlet, Link } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
 import { MARCA } from '../config';
 import Avatar from './ui/Avatar';
+import { SkeletonEncabezado, SkeletonTarjetas } from './ui/Skeleton';
 
-/* Barra lateral de 220px en escritorio, navegación inferior en móvil.
+/* Barra superior de 56px en escritorio, navegación inferior en móvil.
+   La barra superior deja todo el ancho a las columnas de la mesa: una
+   lista de trabajos con precio, plazo y estado necesita ancho, no un
+   costado ocupado por la navegación.
    Mobile-first no es un adorno: los editores entran desde el celular.
 
    La navegación inferior admite 4 destinos como máximo. Con cinco, cada
@@ -24,7 +29,7 @@ const IC = {
 
 function Icono({ d }) {
   return (
-    <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 24 24" className="h-5 w-5 shrink-0" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d={d} />
     </svg>
   );
@@ -45,7 +50,7 @@ const MENUS = {
     { to: '/editor/perfil', etiqueta: 'Mi perfil', icono: IC.perfil, movil: false },
   ],
   admin: [
-    { to: '/admin/metricas', etiqueta: 'Métricas', icono: IC.metricas },
+    { to: '/admin/metricas', etiqueta: 'Resumen', icono: IC.metricas },
     { to: '/admin/editores', etiqueta: 'Editores', icono: IC.perfil },
     { to: '/admin/emprendedores', etiqueta: 'Emprendedores', icono: IC.perfil, movil: false },
     { to: '/admin/trabajos', etiqueta: 'Trabajos', icono: IC.trabajos },
@@ -60,72 +65,72 @@ export default function Layout() {
   const inicio = menu[0]?.to || '/';
   const rutaPerfil =
     rol === 'editor' ? '/editor/perfil' : rol === 'cliente' ? '/cliente/perfil' : '/admin/metricas';
+  const nombreRol = rol === 'cliente' ? 'Emprendedor' : rol === 'editor' ? 'Editor' : 'Admin';
 
   return (
     <div className="min-h-dvh">
-      {/* ── Barra superior en móvil ─────────────────────────── */}
-      <header className="sticky top-0 z-30 border-b border-line bg-ink/90 backdrop-blur-md lg:hidden">
-        <div className="flex h-14 items-center justify-between px-4">
-          <Link to={inicio} className="flex items-center gap-2">
-            <img src="/logo-inclip.webp" alt="" width="24" height="19" className="h-6 w-auto" />
-            <span className="text-[16px] font-bold tight">{MARCA.NOMBRE}</span>
+      {/* ── Barra superior ──────────────────────────────────── */}
+      <header className="sticky top-0 z-30 border-b border-line bg-ink/95 backdrop-blur-md">
+        <div className="mx-auto flex h-14 max-w-content items-center gap-6 px-4 sm:px-6 lg:px-8">
+          <Link to={inicio} className="flex shrink-0 items-center gap-2" aria-label={`${MARCA.NOMBRE}, inicio`}>
+            <img src="/logo-inclip.webp" alt="" width="28" height="22" className="h-6 w-auto" />
+            <span className="text-h3 font-black tracking-[-0.03em]">{MARCA.NOMBRE}</span>
           </Link>
-          <Link to={rutaPerfil} aria-label="Mi perfil">
-            <Avatar url={perfil?.foto_url} nombre={perfil?.nombre} tamano="sm" />
-          </Link>
+
+          <nav className="hidden h-full flex-1 items-stretch gap-1 lg:flex" aria-label="Navegación principal">
+            {menu.map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                className={({ isActive }) =>
+                  `relative flex items-center px-3 text-chico font-bold transition-colors duration-150 ${
+                    isActive
+                      ? 'text-paper after:absolute after:inset-x-3 after:bottom-0 after:h-0.5 after:bg-flame'
+                      : 'text-muted hover:text-paper'
+                  }`
+                }
+              >
+                {item.etiqueta}
+              </NavLink>
+            ))}
+          </nav>
+
+          <div className="ml-auto flex items-center gap-1">
+            <Link
+              to={rutaPerfil}
+              className="flex items-center gap-2.5 rounded-sm py-1 pl-1 pr-2 transition-colors hover:bg-paper/5"
+              aria-label="Mi perfil"
+            >
+              <Avatar url={perfil?.foto_url} nombre={perfil?.nombre} tamano="sm" />
+              <span className="hidden min-w-0 text-left lg:block">
+                <span className="block max-w-[160px] truncate text-etiqueta font-bold leading-tight">
+                  {perfil?.nombre || 'Sin nombre'}
+                </span>
+                <span className="block text-micro text-muted">{nombreRol}</span>
+              </span>
+            </Link>
+            <button type="button" onClick={salir} className="btn btn-quiet btn-sm hidden lg:inline-flex">
+              Salir
+            </button>
+          </div>
         </div>
       </header>
 
-      {/* ── Sidebar en escritorio ───────────────────────────── */}
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-[220px] flex-col border-r border-line bg-ink2/60 px-3 py-5 lg:flex">
-        <Link to={inicio} className="mb-7 flex items-center gap-2.5 px-2">
-          <img src="/logo-inclip.webp" alt="" width="28" height="22" className="h-7 w-auto" />
-          <span className="text-[18px] font-bold tight">{MARCA.NOMBRE}</span>
-        </Link>
-
-        <nav className="flex-1 space-y-1" aria-label="Navegación principal">
-          {menu.map((item) => (
-            <NavLink
-              key={item.to}
-              to={item.to}
-              className={({ isActive }) =>
-                `flex items-center gap-3 px-3 py-2.5 text-[14px] transition-colors ${
-                  isActive ? 'bg-flame/10 font-bold text-flame' : 'text-muted hover:bg-paper/[0.04] hover:text-paper'
-                }`
-              }
-            >
-              <Icono d={item.icono} />
-              {item.etiqueta}
-            </NavLink>
-          ))}
-        </nav>
-
-        <div className="mt-4 border-t border-line pt-4">
-          <div className="flex items-center gap-3 px-2 pb-3">
-            <Avatar url={perfil?.foto_url} nombre={perfil?.nombre} tamano="sm" />
-            <div className="min-w-0 flex-1">
-              <p className="truncate text-[13px] font-medium">{perfil?.nombre || 'Sin nombre'}</p>
-              <p className="truncate text-[11.5px] capitalize text-muted">
-                {rol === 'cliente' ? 'Emprendedor' : rol}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={salir}
-            className="w-full px-3 py-2 text-left text-[13px] text-muted transition-colors hover:bg-paper/[0.04] hover:text-paper"
-          >
-            Cerrar sesión
-          </button>
-        </div>
-      </aside>
-
       {/* ── Contenido ───────────────────────────────────────── */}
-      <div className="lg:pl-[220px]">
-        <main className="mx-auto w-full max-w-content px-4 pb-28 pt-5 sm:px-6 lg:pb-12 lg:pt-8">
+      <main className="mx-auto w-full max-w-content px-4 pb-32 pt-6 sm:px-6 lg:px-8 lg:pb-16 lg:pt-10">
+        {/* Mientras llega el pedazo del rol, la barra y la navegación
+            quedan quietas y solo el contenido muestra su esqueleto. */}
+        <Suspense
+          fallback={
+            <>
+              <SkeletonEncabezado />
+              <SkeletonTarjetas />
+            </>
+          }
+        >
           <Outlet />
-        </main>
-      </div>
+        </Suspense>
+      </main>
 
       {/* ── Navegación inferior en móvil ────────────────────── */}
       <nav
@@ -139,8 +144,10 @@ export default function Layout() {
               key={item.to}
               to={item.to}
               className={({ isActive }) =>
-                `flex flex-1 flex-col items-center gap-1 py-2.5 text-[10.5px] transition-colors ${
-                  isActive ? 'text-flame' : 'text-muted'
+                `relative flex min-h-[60px] flex-1 flex-col items-center justify-center gap-1 text-micro font-bold transition-colors duration-150 ${
+                  isActive
+                    ? 'text-paper before:absolute before:inset-x-5 before:top-0 before:h-0.5 before:bg-flame'
+                    : 'text-muted'
                 }`
               }
             >
@@ -154,13 +161,13 @@ export default function Layout() {
   );
 }
 
-/** Encabezado estándar de página. */
+/** Encabezado estándar de página: título grande, bajada corta, una acción. */
 export function Encabezado({ titulo, bajada, accion, className = '' }) {
   return (
-    <div className={`mb-5 flex flex-wrap items-end justify-between gap-3 ${className}`}>
+    <div className={`mb-6 flex flex-wrap items-end justify-between gap-4 lg:mb-8 ${className}`}>
       <div className="min-w-0">
-        <h1 className="text-[24px] font-bold leading-tight tight sm:text-[28px]">{titulo}</h1>
-        {bajada && <p className="mt-1.5 max-w-2xl text-[13.5px] leading-relaxed text-muted">{bajada}</p>}
+        <h1 className="text-h1 sm:text-titular">{titulo}</h1>
+        {bajada && <p className="mt-2 max-w-[60ch] text-chico leading-relaxed text-muted">{bajada}</p>}
       </div>
       {accion}
     </div>

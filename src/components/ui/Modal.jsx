@@ -1,9 +1,27 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 
 export default function Modal({ abierto, onCerrar, titulo, descripcion, children, ancho = 'max-w-lg' }) {
   const panelRef = useRef(null);
   const previo = useRef(null);
+
+  // Sale por el mismo camino por el que entró: se queda montado 160ms
+  // mientras se desvanece, en vez de desaparecer de golpe.
+  const [montado, setMontado] = useState(abierto);
+  const [saliendo, setSaliendo] = useState(false);
+  useEffect(() => {
+    if (abierto) {
+      setMontado(true);
+      setSaliendo(false);
+      return undefined;
+    }
+    setSaliendo(true);
+    const t = setTimeout(() => {
+      setMontado(false);
+      setSaliendo(false);
+    }, 160);
+    return () => clearTimeout(t);
+  }, [abierto]);
 
   useEffect(() => {
     if (!abierto) return undefined;
@@ -49,12 +67,13 @@ export default function Modal({ abierto, onCerrar, titulo, descripcion, children
     };
   }, [abierto, onCerrar]);
 
-  if (!abierto) return null;
+  if (!montado) return null;
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center">
       <div
-        className="absolute inset-0 bg-ink/80 backdrop-blur-sm"
+        className={`absolute inset-0 bg-ink/85 ${saliendo ? 'sale' : 'rise'}`}
+        style={{ '--desp': '0px' }}
         onClick={onCerrar}
         aria-hidden="true"
       />
@@ -63,18 +82,18 @@ export default function Modal({ abierto, onCerrar, titulo, descripcion, children
         role="dialog"
         aria-modal="true"
         aria-label={titulo}
-        className={`card rise relative z-10 max-h-[92vh] w-full overflow-y-auto rounded-b-none p-5 sm:rounded-b-2xl sm:p-6 ${ancho}`}
+        className={`card ${saliendo ? 'sale' : 'rise'} relative z-10 max-h-[92vh] w-full overflow-y-auto border-line2 bg-ink2 p-5 sm:p-6 ${ancho}`}
       >
-        <div className="mb-4 flex items-start justify-between gap-4">
+        <div className="mb-5 flex items-start justify-between gap-4 border-b border-line pb-4">
           <div className="min-w-0">
-            <h2 className="text-[17px] font-bold tight">{titulo}</h2>
-            {descripcion && <p className="mt-1 text-[13.5px] text-mut">{descripcion}</p>}
+            <h2 className="text-h3 font-bold">{titulo}</h2>
+            {descripcion && <p className="mt-1 text-chico text-muted">{descripcion}</p>}
           </div>
           <button
             type="button"
             onClick={onCerrar}
             aria-label="Cerrar"
-            className="-mr-1 -mt-1 shrink-0 rounded-lg p-2 text-mut transition-colors hover:bg-paper/5 hover:text-paper"
+            className="-mr-2 -mt-1 flex h-11 w-11 shrink-0 items-center justify-center rounded-sm text-muted transition-colors hover:bg-paper/5 hover:text-paper"
           >
             <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
               <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" />

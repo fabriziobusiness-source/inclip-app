@@ -102,11 +102,8 @@ export default function Entregar() {
 
   return (
     <>
-      <Link
-        to="/editor/mis-trabajos"
-        className="mb-4 inline-flex items-center gap-1.5 text-[13px] text-mut hover:text-paper"
-      >
-        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
+      <Link to="/editor/mis-trabajos" className="volver mb-3">
+        <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
           <path d="M15 18l-6-6 6-6" strokeLinecap="round" strokeLinejoin="round" />
         </svg>
         Mis trabajos
@@ -117,15 +114,15 @@ export default function Entregar() {
         bajada={t.titulo}
       />
 
-      <div className="grid gap-4 lg:grid-cols-[1fr_300px] lg:items-start">
-        <form onSubmit={enviar} className="space-y-4" noValidate>
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1fr)_320px] lg:items-start lg:gap-12">
+        <form onSubmit={enviar} className="min-w-0 space-y-6" noValidate>
           {t.estado === 'en_ajustes' && ultimaRevision && (
             <Aviso tipo="warn" titulo="Lo que te pidió el cliente">
               {ultimaRevision.comentario}
             </Aviso>
           )}
 
-          <Card className="space-y-4 p-5">
+          <Card className="space-y-5 p-5 sm:p-6">
             <Input
               etiqueta="Link de la carpeta con los clips"
               requerido
@@ -148,10 +145,10 @@ export default function Entregar() {
           </Card>
 
           {t.requiere_publicacion && (
-            <Card className="space-y-4 p-5">
+            <Card className="space-y-4 p-5 sm:p-6">
               <div>
-                <h2 className="text-[15px] font-semibold tight">Links de las publicaciones</h2>
-                <p className="mt-1 text-[13px] text-mut">
+                <h2 className="text-h3 font-bold">Links de las publicaciones</h2>
+                <p className="mt-1 text-chico text-muted">
                   Este trabajo incluye publicación en{' '}
                   {t.plataformas_publicacion?.length ? t.plataformas_publicacion.join(', ') : 'tus cuentas'}. Pega
                   el link de cada post.
@@ -173,7 +170,7 @@ export default function Entregar() {
                         type="button"
                         onClick={() => setLinks((prev) => prev.filter((_, idx) => idx !== i))}
                         aria-label={`Quitar link ${i + 1}`}
-                        className="shrink-0 rounded-xl border border-line px-3 text-mut transition-colors hover:border-rojo/40 hover:text-rojo"
+                        className="flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center border border-line2 text-muted transition-colors hover:border-line3 hover:text-paper"
                       >
                         <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="2">
                           <path d="M18 6L6 18M6 6l12 12" strokeLinecap="round" />
@@ -197,51 +194,51 @@ export default function Entregar() {
 
           {error && <Aviso tipo="error">{error}</Aviso>}
 
-          <Button type="submit" cargando={enviando}>
+          <Button type="submit" tamano="lg" cargando={enviando}>
             Enviar entrega
           </Button>
         </form>
 
-        <div className="space-y-4 lg:sticky lg:top-8">
-          <Card className="p-5">
-            <p className="text-[11.5px] uppercase tracking-wide text-mut">Cobrarás</p>
-            <p className="num mt-1 text-[30px] font-extrabold leading-none tight text-cy">
+        <aside className="space-y-6 lg:sticky lg:top-24">
+          <Card className="p-5 sm:p-6">
+            <p className="rotulo">Cobras</p>
+            <p className="cifra mt-2 text-cifra-m text-paper">
               {dinero(t.monto_editor || t.precio_acordado)}
             </p>
             {t.comision_monto > 0 && (
-              <p className="num mt-1.5 text-[12.5px] text-mut">
+              <p className="num mt-2 text-etiqueta text-muted">
                 {dinero(t.precio_acordado)} menos {dinero(t.comision_monto)} de comisión ({t.comision_porcentaje}%)
               </p>
             )}
             {Number(t.comision_monto) === 0 && (
-              <p className="mt-1.5 text-[12.5px] text-paper">Sin comisión en este trabajo</p>
+              <p className="mt-2 text-etiqueta font-bold text-paper">Sin comisión en este trabajo</p>
             )}
 
-            <dl className="mt-5 space-y-2.5 border-t border-line pt-4 text-[13px]">
+            <dl className="mt-5 space-y-2.5 border-t border-line pt-4 text-chico">
               <div className="flex justify-between gap-3">
-                <dt className="text-mut">Cliente</dt>
-                <dd className="text-right">{t.perfiles?.nombre || '-'}</dd>
+                <dt className="text-muted">Cliente</dt>
+                <dd className="text-right font-bold">{t.perfiles?.nombre || '-'}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-mut">Clips</dt>
-                <dd className="num text-right">{t.cantidad_clips}</dd>
+                <dt className="text-muted">Clips</dt>
+                <dd className="num text-right font-bold">{t.cantidad_clips}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-mut">Fecha límite</dt>
-                <dd className="text-right">{fecha(t.fecha_limite)}</dd>
+                <dt className="text-muted">Fecha límite</dt>
+                <dd className="text-right font-bold">{fecha(t.fecha_limite)}</dd>
               </div>
               <div className="flex justify-between gap-3">
-                <dt className="text-mut">Plazo</dt>
-                <dd className="text-right">{textoPlazo(t.fecha_limite)}</dd>
+                <dt className="text-muted">Plazo</dt>
+                <dd className="text-right font-bold">{textoPlazo(t.fecha_limite)}</dd>
               </div>
             </dl>
           </Card>
 
-          <Aviso tipo="info">
+          <p className="text-etiqueta leading-relaxed text-muted">
             Entregar a tiempo cuenta para tu porcentaje de entregas puntuales, que es lo primero que mira el
             cliente después del precio.
-          </Aviso>
-        </div>
+          </p>
+        </aside>
       </div>
     </>
   );

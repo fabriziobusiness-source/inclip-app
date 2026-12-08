@@ -3,18 +3,23 @@
 @tailwind utilities;
 
 /* ══════════════════════════════════════════════════════════════
-   SISTEMA VISUAL. La fuente de verdad es DESIGN.md, en la raíz.
+   MESA DE COTIZACIONES. La fuente de verdad es DESIGN.md.
+
+   La idea: el presupuesto que publica el cliente es una línea de
+   referencia y todo precio se lee contra ella. La app es la mesa
+   donde se cotiza: precisa, alineada, con plata real encima.
 
    Reglas que no se rompen:
-   · Un solo acento: naranja. No hay segundo color de marca.
-   · Botón primario: naranja sólido con texto casi negro. Blanco
+   · Un solo color de acción: naranja. Va en la línea de referencia,
+     en la cifra que pide acción y en lo que se toca. En nada más.
+   · Botón primario: naranja con texto casi negro (6.4:1). Blanco
      sobre este naranja da 3.1:1 y no pasa AA.
-   · Radio de 4px en todo. Pastilla solo para chips de estado.
-   · Sin sombras y sin halos de color. La jerarquía la construyen
-     las tres superficies y las hairlines.
-   · Verde y ámbar SOLO para diferencia de precio. Nunca para
-     éxito, error ni estado general.
-   · Toda animación tiene alternativa en prefers-reduced-motion.
+   · Esquinas rectas: 0 en paneles y filas, 2px en controles.
+   · Sin sombras ni halos. La jerarquía la dan las tres superficies
+     y las reglas finas.
+   · Verde y ámbar SOLO para la diferencia contra el presupuesto.
+   · Estado = marca cuadrada + palabra. Nunca pastilla, nunca
+     mayúsculas con tracking.
    · El contenido nunca depende de JS para ser visible.
    ══════════════════════════════════════════════════════════════ */
 
@@ -26,10 +31,25 @@
   --muted:  #A39D98;
   --flame:  #FF5A1F;
   --flame2: #FF7A45;
+  --verde:  #4ADE80;
+  --ambar:  #FBBF24;
   --rojo:   #F87171;
   --line:   rgba(247, 245, 243, 0.09);
   --line2:  rgba(247, 245, 243, 0.18);
+  --line3:  rgba(247, 245, 243, 0.32);
+
+  /* Una curva y tres duraciones para toda la app. */
   --salida: cubic-bezier(0.16, 1, 0.3, 1);
+  --rapido: 140ms;
+  --normal: 220ms;
+  --entra:  320ms;
+
+  /* Desplazamiento de las entradas. Con reduced-motion vale 0 y las
+     entradas quedan en un fundido: el cambio se sigue viendo. */
+  --desp: 8px;
+
+  color-scheme: dark;
+  accent-color: var(--flame);
 }
 
 html, body, #root {
@@ -40,119 +60,275 @@ html, body, #root {
 body {
   font-family: 'Satoshi', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
   font-weight: 500;
+  font-size: 1rem;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
   overflow-x: hidden;
+  caret-color: var(--flame);
 }
 
-h1, h2, h3 { font-weight: 900; text-wrap: balance; letter-spacing: -0.03em; }
+h1 { font-weight: 900; letter-spacing: -0.03em; text-wrap: balance; }
+h2, h3 { font-weight: 700; letter-spacing: -0.02em; text-wrap: balance; }
 p { text-wrap: pretty; }
-.tight { letter-spacing: -0.03em; }
+.tight { letter-spacing: -0.02em; }
 
-/* Precios, calificaciones, contadores y fechas. Sin esto las columnas
-   de precio bailan al actualizarse y el producto se siente barato. */
+/* Precios, calificaciones, contadores y fechas: siempre tabulares. */
 .num { font-variant-numeric: tabular-nums; }
+
+/* La cifra protagonista. Satoshi Black, apretada, a escala de cartel. */
+.cifra {
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.04em;
+}
 
 ::selection { background: var(--flame); color: var(--ink); }
 
 :focus-visible {
   outline: 2px solid var(--flame);
   outline-offset: 2px;
-  border-radius: 4px;
+  border-radius: 2px;
 }
 
-/* Antes era un degradado cian a violeta. Ahora es una hairline y ya.
-   El nombre se conserva para no romper los componentes que la usan. */
+a { text-underline-offset: 3px; text-decoration-thickness: 1px; }
+
 .grad-line { height: 1px; border: 0; background: var(--line); }
 
-/* ── Tarjetas ────────────────────────────────────────────────
-   Sin sombra y sin elevación en hover. La tarjeta cambia de
-   superficie, no flota. */
+/* Link dentro de un texto: papel subrayado. No naranja: el naranja es
+   para la acción principal, y un párrafo con links naranjas compite
+   con el botón. */
+.enlace {
+  color: var(--paper);
+  text-decoration: underline;
+  text-decoration-color: var(--line3);
+  transition: text-decoration-color var(--rapido) var(--salida);
+}
+.enlace:hover { text-decoration-color: var(--paper); }
+
+/* Volver: chico, gris, arriba del título. */
+.volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 32px;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--muted);
+  transition: color var(--rapido) var(--salida);
+}
+.volver:hover { color: var(--paper); }
+
+/* ── Paneles ─────────────────────────────────────────────────
+   Un módulo de la mesa: superficie un escalón arriba, regla fina,
+   esquinas rectas. No flota en hover: cambia de superficie. */
 .card {
   background: var(--ink2);
   border: 1px solid var(--line);
-  border-radius: 4px;
-  transition: border-color 0.25s var(--salida), background 0.25s var(--salida);
+  border-radius: 0;
+  transition: border-color var(--normal) var(--salida), background-color var(--normal) var(--salida);
 }
-.card-hover:hover { border-color: var(--line2); background: var(--ink3); }
+.card-hover:hover { border-color: var(--line2); background-color: var(--ink3); }
+
+/* Cabecera de panel: título y dato sobre una regla, como la cabeza
+   de una columna en una planilla. */
+.panel-cab {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-bottom: 0.75rem;
+  margin-bottom: 1rem;
+  border-bottom: 1px solid var(--line);
+}
+
+/* Fila de la mesa. Las listas son filas regladas, no tarjetas. */
+.fila {
+  border-top: 1px solid var(--line);
+  transition: background-color var(--rapido) var(--salida);
+}
+.fila:first-child { border-top: 0; }
+a.fila:hover, button.fila:hover, .fila-hover:hover { background-color: var(--ink3); }
+
+/* Rótulo de columna: chico, en caja normal, gris. Nada de mayúsculas
+   con tracking: la jerarquía la da el tamaño. */
+.rotulo {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+  color: var(--muted);
+  font-weight: 500;
+}
 
 /* ── Botones ─────────────────────────────────────────────────
-   Etiquetas de 1 a 3 palabras. Una etiqueta por intención en
-   toda la app. */
+   44px de alto como mínimo: los editores tocan con el pulgar.
+   Etiquetas de 1 a 3 palabras, una por intención en toda la app. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.5rem 1.125rem;
   font-weight: 700;
   font-size: 0.9375rem;
   line-height: 1;
   letter-spacing: -0.01em;
-  padding: 0.85rem 1.3rem;
-  border-radius: 4px;
-  transition: background 0.2s var(--salida), border-color 0.2s var(--salida),
-              color 0.2s var(--salida), transform 0.12s var(--salida), opacity 0.2s ease;
+  border: 1px solid transparent;
+  border-radius: 2px;
+  transition: background-color var(--rapido) var(--salida), border-color var(--rapido) var(--salida),
+              color var(--rapido) var(--salida), transform 120ms var(--salida), opacity var(--rapido) ease;
   white-space: nowrap;
   cursor: pointer;
+  user-select: none;
 }
-.btn:active { transform: scale(0.985); }
-.btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+.btn:active:not(:disabled) { transform: scale(0.97); }
+.btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
 /* Texto casi negro, no blanco. 6.4:1. */
 .btn-primary { background: var(--flame); color: var(--ink); }
 .btn-primary:hover:not(:disabled) { background: var(--flame2); }
 
+/* Secundario: no se pone naranja en hover. El naranja es del primario. */
 .btn-ghost {
   background: transparent;
-  border: 1px solid var(--line2);
+  border-color: var(--line2);
   color: var(--paper);
 }
-.btn-ghost:hover:not(:disabled) { border-color: var(--flame); color: var(--flame); }
+.btn-ghost:hover:not(:disabled) { border-color: var(--line3); background: rgba(247, 245, 243, 0.05); }
 
-/* Destructivo: contorno, nunca un bloque rojo suelto. La confirmación
-   va en modal. */
+/* Terciario: solo texto, para acciones que no compiten. */
+.btn-quiet { background: transparent; color: var(--muted); padding: 0.5rem; }
+.btn-quiet:hover:not(:disabled) { color: var(--paper); }
+
+/* Destructivo de verdad (cancelar un trabajo, rechazar un retiro).
+   Contorno, nunca bloque rojo. La confirmación va en modal. */
 .btn-danger {
   background: transparent;
-  border: 1px solid rgba(248, 113, 113, 0.4);
+  border-color: rgba(248, 113, 113, 0.4);
   color: var(--rojo);
 }
 .btn-danger:hover:not(:disabled) { border-color: var(--rojo); background: rgba(248, 113, 113, 0.08); }
 
-.btn-sm { padding: 0.55rem 0.95rem; font-size: 0.875rem; }
-.btn-lg { padding: 1rem 1.6rem; font-size: 1rem; }
+.btn-sm { min-height: 36px; padding: 0.375rem 0.875rem; font-size: 0.875rem; }
+.btn-lg { min-height: 52px; padding: 0.75rem 1.5rem; font-size: 1rem; }
+@media (pointer: coarse) { .btn-sm { min-height: 44px; } }
 
-/* ── Chip de acento ──────────────────────────────────────── */
-.badge-accent {
+/* ── Estado: marca cuadrada + palabra ────────────────────────
+   La marca dice cuánto te toca: llena naranja es "actúa ya",
+   contorno naranja es "te toca, sin apuro", llena papel es "vivo",
+   gris es "cerrado". La palabra dice qué pasa. */
+.tag {
   display: inline-flex;
   align-items: center;
   gap: 0.4rem;
-  padding: 0.25rem 0.625rem;
-  border-radius: 999px;
-  font-size: 0.6875rem;
+  font-size: 0.8125rem;
   font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--flame);
-  background: rgba(255, 90, 31, 0.10);
-  border: 1px solid rgba(255, 90, 31, 0.34);
+  line-height: 1;
+  white-space: nowrap;
+}
+.tag::before {
+  content: '';
+  width: 7px;
+  height: 7px;
+  flex-shrink: 0;
+  background: currentColor;
+}
+.tag-accion   { color: var(--flame); }
+.tag-espera   { color: var(--flame); }
+.tag-espera::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--flame); }
+.tag-activo   { color: var(--paper); }
+.tag-curso    { color: var(--muted); }
+.tag-curso::before { background: transparent; box-shadow: inset 0 0 0 1.5px var(--muted); }
+.tag-cerrado  { color: var(--muted); font-weight: 500; }
+.tag-cerrado::before { background: rgba(247, 245, 243, 0.22); }
+.tag-problema { color: var(--rojo); }
+
+/* Dato del trabajo (tipo, modalidad, "incluye publicación"). Caja
+   recta y reglada, como un casillero de planilla. */
+.chip, .badge-accent {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 24px;
+  padding: 0 0.5rem;
+  border: 1px solid var(--line2);
+  border-radius: 2px;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--muted);
+  white-space: nowrap;
+}
+.chip-fuerte { color: var(--paper); border-color: var(--line3); }
+
+
+/* Control segmentado: filtros y orden. El activo se invierte a papel,
+   no a naranja: el naranja es de la acción, no de la vista elegida. */
+.segmento {
+  display: inline-flex;
+  flex-wrap: wrap;
+  border: 1px solid var(--line2);
+  padding: 4px;
+  gap: 2px;
+}
+.segmento > button, .segmento > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  min-height: 32px;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  color: var(--muted);
+  transition: color var(--rapido) var(--salida), background-color var(--rapido) var(--salida);
+}
+.segmento > button:hover, .segmento > a:hover { color: var(--paper); }
+.segmento > [aria-pressed='true'], .segmento > [aria-current='page'] { background: var(--paper); color: var(--ink); }
+@media (pointer: coarse) { .segmento > button, .segmento > a { min-height: 40px; } }
+
+/* ── La línea de referencia ──────────────────────────────────
+   La firma de Inclip. Una regla naranja con el presupuesto clavado
+   en un bloque sólido. Aparece en todo lugar donde un precio se
+   compara contra lo que publicó el cliente. */
+.linea-ref {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+}
+.linea-ref-regla {
+  flex: 1;
+  min-width: 1.5rem;
+  height: 2px;
+  background: var(--flame);
+}
+.linea-ref-etiqueta {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: var(--flame);
+  color: var(--ink);
+  font-weight: 800;
+  white-space: nowrap;
 }
 
 /* ── Campos ──────────────────────────────────────────────────
-   Etiqueta arriba del campo, ayuda debajo, error debajo de la
-   ayuda. Nunca placeholder como etiqueta. */
+   Etiqueta arriba, ayuda debajo, error debajo de la ayuda. 16px
+   como mínimo: con menos, el iPhone hace zoom al enfocar. */
 .field {
   width: 100%;
+  min-height: 48px;
   background: rgba(247, 245, 243, 0.03);
   border: 1px solid var(--line2);
-  border-radius: 4px;
-  padding: 0.8rem 0.95rem;
+  border-radius: 2px;
+  padding: 0.75rem 0.875rem;
   color: var(--paper);
   font-family: inherit;
-  font-size: 0.9375rem;
-  transition: border-color 0.2s var(--salida), background 0.2s var(--salida);
+  font-size: 1rem;
+  transition: border-color var(--rapido) var(--salida), background-color var(--rapido) var(--salida);
 }
-.field:hover:not(:disabled) { border-color: rgba(247, 245, 243, 0.28); }
-.field:focus { outline: none; border-color: var(--flame); }
+.field:hover:not(:disabled) { border-color: var(--line3); }
+.field:focus { outline: none; border-color: var(--flame); background-color: rgba(247, 245, 243, 0.05); }
 .field:disabled { opacity: 0.55; cursor: not-allowed; }
 /* El placeholder también tiene que leerse: --muted da 6.9:1 aquí. */
 .field::placeholder { color: var(--muted); }
@@ -178,22 +354,34 @@ select.field {
   background: linear-gradient(90deg, var(--ink2) 25%, var(--ink3) 50%, var(--ink2) 75%);
   background-size: 800px 100%;
   animation: shimmer 1.4s linear infinite;
-  border-radius: 4px;
+  border-radius: 0;
 }
 
-/* ── Entrada suave ───────────────────────────────────────────
-   Anima de visible a visible: si la animación no corre, el
-   contenido igual se ve. */
+/* ── Movimiento ──────────────────────────────────────────────
+   Todo anima de visible a visible (`both`): si la animación no
+   corre, el contenido igual se ve. Solo transform y opacity. */
 @keyframes rise {
-  from { opacity: 0; transform: translateY(10px); }
+  from { opacity: 0; transform: translateY(var(--desp)); }
   to   { opacity: 1; transform: none; }
 }
-.rise { animation: rise 0.4s var(--salida) both; }
+@keyframes sale {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translateY(var(--desp)); }
+}
+.rise { animation: rise var(--entra) var(--salida) both; }
+.sale { animation: sale 160ms ease-in both; }
+
+/* Filas que llegan: escalón corto por índice, solo en la primera
+   carga. Nunca bloquea: la fila es tocable desde el primer frame. */
+.entra {
+  animation: rise var(--entra) var(--salida) both;
+  animation-delay: calc(min(var(--i, 0), 8) * 40ms);
+}
 
 /* Único bucle permitido, y solo sobre estado semántico real. */
 @keyframes pulse-dot {
-  0%, 100% { opacity: 1; transform: scale(1); }
-  50%      { opacity: 0.35; transform: scale(0.8); }
+  0%, 100% { opacity: 1; }
+  50%      { opacity: 0.35; }
 }
 .dot-live { animation: pulse-dot 2s ease-in-out infinite; }
 
@@ -243,10 +431,8 @@ select.field {
 .unete-aparece { animation: unete-aparece 0.45s var(--salida) 0.15s both; }
 
 .unete-seccion {
-  font-size: 0.75rem;
+  font-size: 0.8125rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
   color: var(--flame);
 }
 
@@ -263,7 +449,8 @@ select.field {
   display: block;
   height: 100%;
   background: var(--flame);
-  transition: width 0.6s var(--salida);
+  transform-origin: left center;
+  transition: transform 0.6s var(--salida);
 }
 
 /* Los eslabones del logo llegan de lados opuestos y se encajan: la
@@ -307,13 +494,19 @@ select.field {
 *::-webkit-scrollbar-track { background: transparent; }
 *::-webkit-scrollbar-thumb { background: #2E2A27; border-radius: 999px; border: 3px solid var(--ink); }
 
-/* ── Accesibilidad ───────────────────────────────────────── */
+/* ── Accesibilidad ───────────────────────────────────────────
+   Con reduced-motion nada se desplaza, pero los cambios de estado
+   siguen viéndose como fundidos cortos. Apagarlo todo a 0.01ms
+   borraría también la confirmación de una acción. */
 @media (prefers-reduced-motion: reduce) {
+  :root { --desp: 0px; }
   html { scroll-behavior: auto; }
-  *, *::before, *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
-  }
-  .skeleton { animation: none !important; background: var(--ink2); }
+  .btn:active:not(:disabled) { transform: none; }
+  .skeleton { animation: none; background: var(--ink2); }
+  .dot-live { animation: none; }
+  .unete-pregunta[data-dir], .unete-palabra, .unete-opcion, .unete-aparece { animation-name: aparece-quieto; }
+  .unete-logo, .unete-logo .eslabon-a, .unete-logo .eslabon-b,
+  .unete-trabajando .eslabon-a, .unete-trabajando .eslabon-b { animation: none; }
+  .unete-progreso > span { transition: none; }
 }
+@keyframes aparece-quieto { from { opacity: 0; } to { opacity: 1; } }

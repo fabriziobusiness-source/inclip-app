@@ -37,7 +37,7 @@ export default function SolicitudIngreso({ solicitud }) {
 
   return (
     <details className="group mt-3 border border-line bg-paper/[0.02]">
-      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 text-[12.5px] [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 text-etiqueta [&::-webkit-details-marker]:hidden">
         <span className="font-bold text-paper">Solicitud del formulario</span>
         <span className="text-muted">{fecha(s.creado_en)}</span>
         {quien && <span className={terceriza ? 'font-bold text-flame' : 'text-muted'}>{quien}</span>}
@@ -46,11 +46,11 @@ export default function SolicitudIngreso({ solicitud }) {
             {t}
           </span>
         ))}
-        <span className="ml-auto text-flame group-open:hidden">Ver respuestas</span>
+        <span className="ml-auto font-bold text-paper underline decoration-line3 underline-offset-4 group-open:hidden">Ver respuestas</span>
         <span className="ml-auto hidden text-muted group-open:inline">Ocultar</span>
       </summary>
 
-      <dl className="grid gap-x-6 gap-y-3 border-t border-line px-3 py-3 text-[12.5px] sm:grid-cols-2">
+      <dl className="grid gap-x-6 gap-y-3 border-t border-line px-3 py-3 text-etiqueta sm:grid-cols-2">
         {VISIBLES.map((q) => {
           const texto = etiquetaRespuesta(q, r[q.id]);
           if (!texto) return null;
@@ -81,7 +81,7 @@ function Respuesta({ pregunta, valor, texto }) {
         {(Array.isArray(valor) ? valor : [valor]).map((v) => {
           const url = normalizarUrl(v);
           return url ? (
-            <a key={v} href={url} target="_blank" rel="noopener noreferrer" className="text-flame hover:underline">
+            <a key={v} href={url} target="_blank" rel="noopener noreferrer" className="enlace">
               {dominioDe(url)} · abrir
             </a>
           ) : (
@@ -93,7 +93,7 @@ function Respuesta({ pregunta, valor, texto }) {
   }
   if (pregunta.tipo === 'telefono') {
     return (
-      <a href={`https://wa.me/591${valor}`} target="_blank" rel="noopener noreferrer" className="num text-flame hover:underline">
+      <a href={`https://wa.me/591${valor}`} target="_blank" rel="noopener noreferrer" className="enlace num">
         {texto} · abrir WhatsApp
       </a>
     );

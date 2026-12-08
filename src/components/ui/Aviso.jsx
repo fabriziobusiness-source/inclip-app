@@ -18,7 +18,7 @@ const TIPOS = {
 export default function Aviso({ tipo = 'info', titulo, children, className = '' }) {
   return (
     <div
-      className={`border px-4 py-3 text-[0.9375rem] leading-relaxed ${TIPOS[tipo] || TIPOS.info} ${className}`}
+      className={`border px-4 py-3 text-chico leading-relaxed ${TIPOS[tipo] || TIPOS.info} ${className}`}
       role={tipo === 'error' ? 'alert' : undefined}
     >
       {titulo && (

@@ -45,7 +45,7 @@ export default function NuevaClave() {
           autoFocus
         />
         {error && <Aviso tipo="error">{error}</Aviso>}
-        <Button type="submit" cargando={enviando} className="w-full">
+        <Button type="submit" tamano="lg" cargando={enviando} className="w-full">
           Guardar
         </Button>
       </form>

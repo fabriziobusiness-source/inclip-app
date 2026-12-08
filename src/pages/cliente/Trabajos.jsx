@@ -3,7 +3,7 @@ import { useAuth } from '../../hooks/useAuth';
 import { supabase } from '../../lib/supabase';
 import { useDatos } from '../../hooks/useDatos';
 import { Encabezado } from '../../components/Layout';
-import TrabajoCard from '../../components/TrabajoCard';
+import TrabajoCard, { ListaTrabajos } from '../../components/TrabajoCard';
 import Button from '../../components/ui/Button';
 import EmptyState from '../../components/ui/EmptyState';
 import Aviso from '../../components/ui/Aviso';
@@ -17,6 +17,12 @@ const FILTROS = [
 ];
 
 const EN_CURSO = ['abierto', 'asignado', 'en_progreso', 'entregado', 'en_ajustes'];
+
+function coincide(t, filtro) {
+  if (filtro === 'todos') return true;
+  if (filtro === 'activos') return EN_CURSO.includes(t.estado);
+  return t.estado === filtro;
+}
 
 export default function Trabajos() {
   const { usuario } = useAuth();
@@ -34,11 +40,7 @@ export default function Trabajos() {
       .order('creado_en', { ascending: false });
   }, [usuario.id]);
 
-  const trabajos = (datos || []).filter((t) => {
-    if (filtro === 'todos') return true;
-    if (filtro === 'activos') return EN_CURSO.includes(t.estado);
-    return t.estado === filtro;
-  });
+  const trabajos = (datos || []).filter((t) => coincide(t, filtro));
 
   return (
     <>
@@ -52,22 +54,16 @@ export default function Trabajos() {
         }
       />
 
-      <div className="mb-5 flex flex-wrap gap-2">
-        {FILTROS.map((f) => (
-          <button
-            key={f.valor}
-            type="button"
-            onClick={() => setFiltro(f.valor)}
-            aria-pressed={filtro === f.valor}
-            className={`rounded-full border px-3.5 py-1.5 text-[13px] transition-colors ${
-              filtro === f.valor
-                ? 'border-cy/45 bg-cy/[0.09] text-cy'
-                : 'border-line bg-paper/[0.02] text-mut hover:border-line2 hover:text-paper'
-            }`}
-          >
-            {f.etiqueta}
-          </button>
-        ))}
+      <div className="segmento mb-6" role="group" aria-label="Filtrar trabajos">
+        {FILTROS.map((f) => {
+          const n = (datos || []).filter((t) => coincide(t, f.valor)).length;
+          return (
+            <button key={f.valor} type="button" onClick={() => setFiltro(f.valor)} aria-pressed={filtro === f.valor}>
+              {f.etiqueta}
+              {datos && <span className="num opacity-60">{n}</span>}
+            </button>
+          );
+        })}
       </div>
 
       {error && <Aviso tipo="error" className="mb-4">{error}</Aviso>}
@@ -86,28 +82,32 @@ export default function Trabajos() {
           accionTo="/cliente/publicar"
         />
       ) : (
-        <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {trabajos.map((t) => {
+        <ListaTrabajos>
+          {trabajos.map((t, i) => {
             const pendientes = (t.postulaciones || []).filter((p) => p.estado === 'pendiente').length;
             return (
               <TrabajoCard
                 key={t.id}
+                i={i}
                 trabajo={t}
                 to={`/cliente/trabajos/${t.id}`}
                 mostrarEstado
+                acento={false}
                 pie={
                   t.estado === 'abierto' ? (
-                    <span className={`text-[12.5px] ${pendientes ? 'font-medium text-cy' : 'text-mut'}`}>
-                      {pendientes === 0
-                        ? 'Sin ofertas todavía'
-                        : `${pendientes} oferta${pendientes === 1 ? '' : 's'} por revisar`}
-                    </span>
+                    pendientes ? (
+                      <span className="tag tag-accion">
+                        {pendientes} oferta{pendientes === 1 ? '' : 's'} por revisar
+                      </span>
+                    ) : (
+                      <span className="text-etiqueta text-muted">Sin ofertas todavía</span>
+                    )
                   ) : null
                 }
               />
             );
           })}
-        </div>
+        </ListaTrabajos>
       )}
     </>
   );

@@ -7,7 +7,6 @@ import { fecha, dominioDe } from '../../lib/formato';
 import { ESTADOS_EDITOR } from '../../lib/estados';
 
 import { Encabezado } from '../../components/Layout';
-import Card from '../../components/ui/Card';
 import Button from '../../components/ui/Button';
 import Avatar from '../../components/ui/Avatar';
 import StarRating from '../../components/ui/StarRating';
@@ -107,19 +106,9 @@ export default function Editores() {
         </Aviso>
       )}
 
-      <div className="mb-5 flex flex-wrap gap-2">
+      <div className="segmento mb-6" role="group" aria-label="Filtrar editores">
         {FILTROS.map((f) => (
-          <button
-            key={f.valor || 'todos'}
-            type="button"
-            onClick={() => setFiltro(f.valor)}
-            aria-pressed={filtro === f.valor}
-            className={`rounded-full border px-3.5 py-1.5 text-[13px] transition-colors ${
-              filtro === f.valor
-                ? 'border-cy/45 bg-cy/[0.09] text-cy'
-                : 'border-line bg-paper/[0.02] text-mut hover:border-line2 hover:text-paper'
-            }`}
-          >
+          <button key={f.valor || 'todos'} type="button" onClick={() => setFiltro(f.valor)} aria-pressed={filtro === f.valor}>
             {f.etiqueta}
           </button>
         ))}
@@ -132,8 +121,8 @@ export default function Editores() {
       ) : lista.length === 0 ? (
         <EmptyState titulo="Nada por aquí" mensaje="No hay editores en este estado." />
       ) : (
-        <div className="space-y-2">
-          {lista.map((c) => {
+        <div className="border-y border-line">
+          {lista.map((c, i) => {
             const p = c.perfiles;
             const puntual =
               c.trabajos_completados > 0
@@ -141,13 +130,13 @@ export default function Editores() {
                 : null;
 
             return (
-              <Card key={c.perfil_id} className="p-4">
+              <article key={c.perfil_id} className="fila entra px-3 py-5 sm:px-4" style={{ '--i': i }}>
                 <div className="flex flex-wrap items-start gap-4">
-                  <Avatar url={p?.foto_url} nombre={p?.nombre} tamano="md" />
+                  <Avatar url={p?.foto_url} nombre={p?.nombre} tamano="ml" />
 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <p className="truncate text-[14.5px] font-semibold">{p?.nombre || 'Sin nombre'}</p>
+                      <p className="truncate text-cuerpo font-bold">{p?.nombre || 'Sin nombre'}</p>
                       {c.verificado && <SelloVerificado tamano={15} />}
                       <BadgeEstadoEditor estado={c.estado} />
                       {c.certificado_ia && <SelloIA />}
@@ -156,12 +145,12 @@ export default function Editores() {
                       ))}
                     </div>
 
-                    <p className="mt-1 text-[12.5px] text-mut">
+                    <p className="mt-1 text-etiqueta text-muted">
                       {[p?.ciudad, p?.handle_redes].filter(Boolean).join(' · ') || 'Sin datos'} · registrado{' '}
                       {fecha(p?.creado_en)}
                     </p>
 
-                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12.5px] text-mut">
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-etiqueta text-muted">
                       <StarRating valor={c.calificacion_promedio} total={c.total_calificaciones} tamano={13} />
                       <span>{c.trabajos_completados} completados</span>
                       {puntual !== null && <span>{puntual}% a tiempo</span>}
@@ -170,7 +159,7 @@ export default function Editores() {
                     </div>
 
                     {c.especialidad && (
-                      <p className="mt-1.5 text-[12.5px] text-mut">
+                      <p className="mt-1.5 text-etiqueta text-muted">
                         {c.especialidad}
                         {c.herramientas_ia ? ` · ${c.herramientas_ia}` : ''}
                       </p>
@@ -181,7 +170,7 @@ export default function Editores() {
                         href={c.link_portafolio}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="mt-1.5 block text-[12.5px] text-flame hover:underline"
+                        className="enlace mt-1.5 inline-block text-etiqueta"
                       >
                         Portafolio externo · {dominioDe(c.link_portafolio)}
                       </a>
@@ -192,8 +181,8 @@ export default function Editores() {
                     {/* Solicitud de verificación pendiente: el WhatsApp es lo
                         único que necesitas para arrancar la llamada. */}
                     {c.estado_verificacion === 'solicitada' && (
-                      <div className="mt-3 border border-flame/35 bg-flame/[0.08] px-3 py-2.5">
-                        <p className="text-[12.5px] font-bold text-flame">
+                      <div className="mt-3 border-l-2 border-flame pl-3">
+                        <p className="text-etiqueta font-bold text-flame">
                           Pide verificación · solicitó {fecha(c.solicitada_en)}
                         </p>
                         {c.whatsapp && (
@@ -201,7 +190,7 @@ export default function Editores() {
                             href={`https://wa.me/${String(c.whatsapp).replace(/\D/g, '')}`}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="num mt-1 block text-[12.5px] text-paper hover:underline"
+                            className="num mt-1 block text-etiqueta text-paper hover:underline"
                           >
                             {c.whatsapp} · abrir WhatsApp
                           </a>
@@ -210,7 +199,7 @@ export default function Editores() {
                     )}
 
                     {c.estado_verificacion === 'rechazada' && (
-                      <p className="mt-2 text-[12.5px] text-muted">
+                      <p className="mt-2 text-etiqueta text-muted">
                         Verificación rechazada {fecha(c.resuelta_en)}
                         {c.nota_verificacion ? `: ${c.nota_verificacion}` : ''}
                       </p>
@@ -244,9 +233,10 @@ export default function Editores() {
                       </Button>
                     )}
 
+                    {/* Pausar es reversible: secundario, no rojo. El rojo es para errores. */}
                     {c.estado === 'aprobado' && (
                       <Button
-                        variante="danger"
+                        variante="quiet"
                         tamano="sm"
                         cargando={ocupado === c.perfil_id}
                         disabled={Boolean(ocupado)}
@@ -257,7 +247,7 @@ export default function Editores() {
                     )}
                   </div>
                 </div>
-              </Card>
+              </article>
             );
           })}
         </div>
@@ -350,7 +340,7 @@ function ModalVerificar({ editor, onCerrar, onListo }) {
             href={editor.certificado_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="-mt-2 block text-[12.5px] font-medium text-flame hover:underline"
+            className="enlace -mt-2 inline-block text-etiqueta font-bold"
           >
             Abrir el certificado que adjuntó (PDF)
           </a>

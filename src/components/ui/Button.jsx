@@ -4,6 +4,7 @@ const VARIANTES = {
   primary: 'btn-primary',
   ghost: 'btn-ghost',
   danger: 'btn-danger',
+  quiet: 'btn-quiet',
 };
 
 const TAMANOS = { sm: 'btn-sm', md: '', lg: 'btn-lg' };

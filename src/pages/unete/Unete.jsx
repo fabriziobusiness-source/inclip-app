@@ -578,14 +578,14 @@ export default function Unete() {
               <Palabras texto="Te falta quien te pague bien." desde={2} />
             </span>
           </h1>
-          <p className="mt-5 text-[16px] leading-relaxed text-muted">
+          <p className="mt-5 text-cuerpo leading-relaxed text-muted">
             En Inclip el cliente publica cuánto paga y tú aceptas ese precio o mandas tu contraoferta.
             {sesion
               ? ' Ya tienes cuenta: solo faltan tus respuestas para que revisemos tu perfil.'
               : ' Responde unas preguntas y al final creas tu cuenta, con tu perfil listo para que lo revisemos.'}
           </p>
 
-          <ul className="mt-7 space-y-3 border-t border-line pt-6 text-[15px]">
+          <ul className="mt-7 space-y-3 border-t border-line pt-6 text-cuerpo">
             {[
               'Unos 5 minutos, una pregunta a la vez.',
               'Solo celulares de Bolivia (+591).',
@@ -604,14 +604,14 @@ export default function Unete() {
               <IconoFlecha className="h-5 w-5" />
             </Button>
             {hayBorrador && (
-              <button type="button" onClick={empezarDeNuevo} className="text-[14px] text-muted hover:text-paper hover:underline">
+              <button type="button" onClick={empezarDeNuevo} className="text-chico text-muted hover:text-paper hover:underline">
                 Empezar de nuevo
               </button>
             )}
           </div>
 
           {!sesion && (
-            <p className="mt-8 text-[14px] text-muted">
+            <p className="mt-8 text-chico text-muted">
               ¿Ya tienes cuenta?{' '}
               <Link to="/entrar" className="font-bold text-flame hover:underline">
                 Entrar
@@ -628,7 +628,7 @@ export default function Unete() {
       <Marco>
         <div className="unete-pregunta mx-auto w-full max-w-[560px] pt-16" data-dir="adelante">
           <h1 className="text-[28px] leading-tight">Tienes la sesión abierta como {rol === 'admin' ? 'admin' : 'emprendedor'}.</h1>
-          <p className="mt-4 text-[16px] leading-relaxed text-muted">
+          <p className="mt-4 text-cuerpo leading-relaxed text-muted">
             Una cuenta tiene un solo rol. Para postular como editor, cierra sesión y usa otro correo.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -648,7 +648,7 @@ export default function Unete() {
         <div className="mx-auto flex w-full max-w-[560px] flex-col items-start pt-24" role="status" aria-live="polite">
           <Eslabones className="unete-trabajando h-12 w-auto text-flame" />
           <p className="mt-6 text-[22px] font-black tight">{pasoEnvio || 'Un momento'}…</p>
-          <p className="mt-2 text-[15px] text-muted">No cierres esta pantalla.</p>
+          <p className="mt-2 text-cuerpo text-muted">No cierres esta pantalla.</p>
         </div>
       </Marco>
     );
@@ -659,11 +659,11 @@ export default function Unete() {
       <Marco>
         <div className="unete-pregunta mx-auto w-full max-w-[560px] pt-16" data-dir="adelante">
           <h1 className="text-[30px] leading-tight">Revisa tu correo.</h1>
-          <p className="mt-4 text-[16px] leading-relaxed text-muted">
+          <p className="mt-4 text-cuerpo leading-relaxed text-muted">
             Te enviamos un link a <strong className="text-paper">{r.correo}</strong> para confirmar tu cuenta. Ábrelo
             desde este mismo celular: tus respuestas quedaron guardadas aquí y al volver solo tocas enviar.
           </p>
-          <p className="mt-4 text-[14px] text-muted">Si no lo ves en unos minutos, busca en spam.</p>
+          <p className="mt-4 text-chico text-muted">Si no lo ves en unos minutos, busca en spam.</p>
         </div>
       </Marco>
     );
@@ -677,7 +677,7 @@ export default function Unete() {
           <Aviso tipo="error" className="mt-5">
             {errorEnvio}
           </Aviso>
-          <p className="mt-4 text-[15px] leading-relaxed text-muted">
+          <p className="mt-4 text-cuerpo leading-relaxed text-muted">
             Tus respuestas siguen guardadas. Si la cuenta alcanzó a crearse, reintentar no crea otra.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
@@ -725,7 +725,7 @@ export default function Unete() {
     <Marco
       encabezado={
         <>
-          <div className="flex items-center justify-between gap-4 text-[13px]">
+          <div className="flex items-center justify-between gap-4 text-etiqueta">
             <span key={p.seccion} className="unete-seccion unete-aparece">
               {p.seccion}
             </span>
@@ -741,7 +741,7 @@ export default function Unete() {
             aria-valuemax={100}
             aria-valuenow={progreso}
           >
-            <span style={{ width: `${Math.max(progreso, 2)}%` }} />
+            <span style={{ transform: `scaleX(${Math.max(progreso, 2) / 100})` }} />
           </div>
         </>
       }
@@ -756,7 +756,7 @@ export default function Unete() {
           <Palabras texto={tituloPregunta} />
         </h1>
         {deCuentaExistente ? (
-          <p className="unete-aparece mt-3 text-[15px] leading-relaxed text-muted">
+          <p className="unete-aparece mt-3 text-cuerpo leading-relaxed text-muted">
             Con esa contraseña entras y se envía tu solicitud. Si no la recuerdas, recupérala desde{' '}
             <Link to="/entrar" className="font-bold text-flame hover:underline">
               Entrar
@@ -764,7 +764,7 @@ export default function Unete() {
             y vuelve aquí: tus respuestas quedan guardadas. Si el correo no es tuyo, vuelve atrás y usa otro.
           </p>
         ) : (
-          p.ayuda && <p className="unete-aparece mt-3 text-[15px] leading-relaxed text-muted">{p.ayuda}</p>
+          p.ayuda && <p className="unete-aparece mt-3 text-cuerpo leading-relaxed text-muted">{p.ayuda}</p>
         )}
 
         <div ref={campoRef} className="mt-7">
@@ -791,7 +791,7 @@ export default function Unete() {
         </div>
 
         {error && (
-          <p id={idError} role="alert" className="mt-3 text-[14px] text-rojo">
+          <p id={idError} role="alert" className="mt-3 text-chico text-rojo">
             {error}
           </p>
         )}
@@ -804,7 +804,7 @@ export default function Unete() {
             <span className="hidden sm:inline">Atrás</span>
           </Button>
           <div className="flex items-center gap-4">
-            <span className="hidden text-[12.5px] text-muted md:inline">
+            <span className="hidden text-etiqueta text-muted md:inline">
               o presiona <kbd className="font-bold text-paper">Enter ↵</kbd>
             </span>
             <Button onClick={continuar} className="min-w-[9.5rem]">
@@ -826,7 +826,7 @@ function Marco({ encabezado, pie, children }) {
         <div className="mx-auto w-full max-w-[640px] px-5 py-3.5">
           <div className={`flex items-center gap-2 ${encabezado ? 'mb-3' : ''}`}>
             <img src="/logo-inclip.webp" alt="" width="24" height="19" className="h-5 w-auto" />
-            <span className="text-[15px] font-bold tight">{MARCA.NOMBRE}</span>
+            <span className="text-cuerpo font-bold tight">{MARCA.NOMBRE}</span>
           </div>
           {encabezado}
         </div>
@@ -866,7 +866,7 @@ function Campo(props) {
     case 'telefono':
       return (
         <div className="flex items-stretch">
-          <span className="num flex items-center border border-r-0 border-line2 bg-ink3 px-4 text-[18px] font-bold" aria-hidden="true">
+          <span className="num flex items-center border border-r-0 border-line2 bg-ink3 px-4 text-h3 font-bold" aria-hidden="true">
             +591
           </span>
           <input
@@ -903,22 +903,22 @@ function Campo(props) {
               >
                 <span
                   aria-hidden="true"
-                  className={`num hidden h-6 w-6 shrink-0 items-center justify-center border text-[11px] font-bold sm:inline-flex ${
+                  className={`num hidden h-6 w-6 shrink-0 items-center justify-center border text-micro font-bold sm:inline-flex ${
                     activo ? 'border-flame bg-flame text-ink' : 'border-line2 text-muted'
                   }`}
                 >
                   {LETRAS[k]}
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block text-[15.5px] font-bold leading-snug">{o.etiqueta}</span>
-                  {o.descripcion && <span className="mt-1 block text-[13.5px] leading-snug text-muted">{o.descripcion}</span>}
+                  <span className="block text-cuerpo font-bold leading-snug">{o.etiqueta}</span>
+                  {o.descripcion && <span className="mt-1 block text-chico leading-snug text-muted">{o.descripcion}</span>}
                 </span>
                 <IconoCheck className={`h-5 w-5 shrink-0 text-flame transition-opacity ${activo ? 'opacity-100' : 'opacity-0'}`} />
               </button>
             );
           })}
           {multiple && (
-            <p className="col-span-full mt-1 text-[13px] text-muted">Puedes marcar varias.</p>
+            <p className="col-span-full mt-1 text-etiqueta text-muted">Puedes marcar varias.</p>
           )}
         </div>
       );
@@ -949,7 +949,7 @@ function Campo(props) {
                   aria-describedby={idError}
                 />
                 {texto.trim() && (
-                  <p className={`unete-aparece mt-1.5 flex items-center gap-1.5 text-[13px] ${plataforma ? 'text-muted' : 'text-rojo'}`}>
+                  <p className={`unete-aparece mt-1.5 flex items-center gap-1.5 text-etiqueta ${plataforma ? 'text-muted' : 'text-rojo'}`}>
                     {plataforma ? (
                       <>
                         <IconoCheck className="h-4 w-4 text-flame" />
@@ -978,7 +978,7 @@ function Campo(props) {
             onChange={(e) => actualizar(p.id, e.target.value.slice(0, 600))}
             {...aria}
           />
-          <p className="num mt-1.5 text-right text-[12.5px] text-muted">{texto.length} / 600</p>
+          <p className="num mt-1.5 text-right text-etiqueta text-muted">{texto.length} / 600</p>
         </div>
       );
     }
@@ -996,7 +996,7 @@ function Campo(props) {
             placeholder="0"
             {...aria}
           />
-          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-[14px] text-muted">
+          <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-chico text-muted">
             {p.sufijo}
           </span>
         </div>
@@ -1025,7 +1025,7 @@ function Campo(props) {
             <button
               type="button"
               onClick={() => actualizar(p.id, sugerencia)}
-              className="unete-aparece mt-2 text-[14px] text-muted hover:text-paper"
+              className="unete-aparece mt-2 text-chico text-muted hover:text-paper"
             >
               ¿Quisiste decir <strong className="text-flame">{sugerencia}</strong>?
             </button>
@@ -1074,7 +1074,7 @@ function CampoFoto({ foto, fotoVista, setFoto, setError }) {
             }}
           />
         </label>
-        <p className="mt-2 text-[13px] text-muted">JPG, PNG o WebP. La achicamos antes de subirla.</p>
+        <p className="mt-2 text-etiqueta text-muted">JPG, PNG o WebP. La achicamos antes de subirla.</p>
       </div>
     </div>
   );
@@ -1114,7 +1114,7 @@ function CampoClave({ tituloId, idError, clave, setClave, verClave, setVerClave,
           {REQUISITOS_CLAVE.map((req) => {
             const ok = req.cumple(clave);
             return (
-              <li key={req.id} className={`flex items-center gap-2.5 text-[14px] transition-colors ${ok ? 'text-paper' : 'text-muted'}`}>
+              <li key={req.id} className={`flex items-center gap-2.5 text-chico transition-colors ${ok ? 'text-paper' : 'text-muted'}`}>
                 <span
                   aria-hidden="true"
                   className={`flex h-5 w-5 items-center justify-center rounded-full border transition-colors ${
@@ -1171,7 +1171,7 @@ function PantallaFinal({ nombre, yaEnviada, aprobado, sinFoto, quierePrueba }) {
             <Palabras texto="Ya eres parte de Inclip." desde={palabrasSaludo} />
           </span>
         </h1>
-        <p className="unete-aparece mt-5 text-[16px] leading-relaxed text-muted" style={{ animationDelay: '1250ms' }}>
+        <p className="unete-aparece mt-5 text-cuerpo leading-relaxed text-muted" style={{ animationDelay: '1250ms' }}>
           {aprobado
             ? 'Tu perfil ya está aprobado: puedes ofertar en los trabajos abiertos.'
             : 'Tu cuenta está creada y tu perfil quedó en revisión. Te escribimos por WhatsApp apenas lo aprobemos.'}
@@ -1185,12 +1185,12 @@ function PantallaFinal({ nombre, yaEnviada, aprobado, sinFoto, quierePrueba }) {
                 target="_blank"
                 rel="noopener noreferrer"
                 onClick={marcarGrupo}
-                className="btn btn-primary btn-lg w-full !py-5 !text-[17px]"
+                className="btn btn-primary btn-lg w-full !py-5 !text-h3"
               >
                 <IconoChat className="h-6 w-6" />
                 Unirme a la comunidad
               </a>
-              <p className="mt-3 text-center text-[14px] text-muted">
+              <p className="mt-3 text-center text-chico text-muted">
                 Comunidad de WhatsApp <strong className="text-paper">{GRUPO_EDITORES.NOMBRE}</strong>: comunicados y
                 trabajos especiales.
               </p>
@@ -1213,7 +1213,7 @@ function PantallaFinal({ nombre, yaEnviada, aprobado, sinFoto, quierePrueba }) {
 
         {GRUPO_EDITORES.URL && (
           <p className="unete-aparece mt-10 text-center" style={{ animationDelay: '1500ms' }}>
-            <Link to="/editor/trabajos" className="text-[15px] font-bold text-paper hover:text-flame hover:underline">
+            <Link to="/editor/trabajos" className="text-cuerpo font-bold text-paper hover:text-flame hover:underline">
               Entrar a mi panel
             </Link>
           </p>
@@ -1233,12 +1233,12 @@ function TarjetaPrueba() {
       <h2 id="titulo-prueba" className="mt-2 text-[20px] leading-tight">
         Muéstranos cómo editas.
       </h2>
-      <p className="mt-2 text-[14.5px] leading-relaxed text-muted">
+      <p className="mt-2 text-chico leading-relaxed text-muted">
         Es voluntaria y no es pagada. No la usamos con fines comerciales ni la publicamos.
       </p>
       <ol className="mt-5 space-y-4">
         <li className="flex flex-wrap items-center justify-between gap-3">
-          <span className="flex items-baseline gap-3 text-[15px]">
+          <span className="flex items-baseline gap-3 text-cuerpo">
             <span className="num font-bold text-flame">1</span>
             Descarga el video en bruto.
           </span>
@@ -1247,7 +1247,7 @@ function TarjetaPrueba() {
           </Button>
         </li>
         <li className="flex flex-wrap items-center justify-between gap-3 border-t border-line pt-4">
-          <span className="flex items-baseline gap-3 text-[15px]">
+          <span className="flex items-baseline gap-3 text-cuerpo">
             <span className="num font-bold text-flame">2</span>
             Cuando esté lista, mándala por WhatsApp.
           </span>

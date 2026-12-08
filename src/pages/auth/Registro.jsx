@@ -75,8 +75,8 @@ export default function Registro() {
           Si no lo ves en unos minutos, mira la carpeta de spam. El link te trae de vuelta aquí y sigues
           desde donde quedaste.
         </Aviso>
-        <p className="mt-6 text-center text-[13.5px] text-mut">
-          <Link to="/entrar" className="font-medium text-cy hover:underline">
+        <p className="mt-6 text-chico text-muted">
+          <Link to="/entrar" className="enlace font-bold">
             Ya confirmé, quiero entrar
           </Link>
         </p>
@@ -92,29 +92,35 @@ export default function Registro() {
           <button
             type="button"
             onClick={() => setTipo('cliente')}
-            className="card card-hover p-5 text-left"
+            className="group flex items-center justify-between gap-5 border border-line2 p-5 text-left transition-colors duration-[140ms] hover:border-paper hover:bg-ink3"
           >
-            <p className="text-[15px] font-semibold">Necesito clips</p>
-            <p className="mt-1.5 text-[13.5px] leading-relaxed text-mut">
-              Publicas tu presupuesto, recibes ofertas y eliges. Entregas en {REGLAS.PLAZO_ENTREGA_HORAS} horas.
-            </p>
+            <span>
+              <span className="block text-h3 font-black">Necesito clips</span>
+              <span className="mt-1.5 block text-chico leading-relaxed text-muted">
+                Publicas tu presupuesto, recibes ofertas y eliges. Entregas en {REGLAS.PLAZO_ENTREGA_HORAS} horas.
+              </span>
+            </span>
+            <Flecha />
           </button>
 
           <button
             type="button"
             onClick={() => setTipo('editor')}
-            className="card card-hover p-5 text-left"
+            className="group flex items-center justify-between gap-5 border border-line2 p-5 text-left transition-colors duration-[140ms] hover:border-paper hover:bg-ink3"
           >
-            <p className="text-[15px] font-semibold">Edito video</p>
-            <p className="mt-1.5 text-[13.5px] leading-relaxed text-mut">
-              Ves trabajos con el presupuesto a la vista. Aceptas el precio o contraofertas con el tuyo.
-            </p>
+            <span>
+              <span className="block text-h3 font-black">Edito video</span>
+              <span className="mt-1.5 block text-chico leading-relaxed text-muted">
+                Ves trabajos con el presupuesto a la vista. Aceptas el precio o pones el tuyo.
+              </span>
+            </span>
+            <Flecha />
           </button>
         </div>
 
-        <p className="mt-6 text-center text-[13.5px] text-mut">
+        <p className="mt-6 text-chico text-muted">
           ¿Ya tienes cuenta?{' '}
-          <Link to="/entrar" className="font-medium text-cy hover:underline">
+          <Link to="/entrar" className="enlace font-bold">
             Inicia sesión
           </Link>
         </p>
@@ -151,25 +157,40 @@ export default function Registro() {
 
         {error && <Aviso tipo="error">{error}</Aviso>}
 
-        <Button type="submit" cargando={enviando} className="w-full">
+        <Button type="submit" tamano="lg" cargando={enviando} className="w-full">
           Crear cuenta
         </Button>
       </form>
 
-      <p className="mt-5 text-center text-[13.5px] text-mut">
+      <p className="mt-6 text-chico text-muted">
         ¿Ya tienes cuenta?{' '}
-        <Link to="/entrar" className="font-medium text-cy hover:underline">
+        <Link to="/entrar" className="enlace font-bold">
           Inicia sesión
         </Link>
       </p>
 
       {!TIPOS_VALIDOS.includes(tipoUrl) && (
-        <p className="mt-3 text-center text-[12.5px] text-mut">
+        <p className="mt-3 text-etiqueta text-muted">
           <button type="button" onClick={() => setTipo(null)} className="hover:text-paper hover:underline">
             Me equivoqué, quiero la otra opción
           </button>
         </p>
       )}
     </MarcoAuth>
+  );
+}
+
+function Flecha() {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className="h-5 w-5 shrink-0 text-muted transition-transform duration-[220ms] ease-salida group-hover:translate-x-1 group-hover:text-paper"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      aria-hidden="true"
+    >
+      <path d="M5 12h14M13 6l6 6-6 6" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
   );
 }

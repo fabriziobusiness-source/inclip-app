@@ -4,7 +4,8 @@ import { supabase } from '../../lib/supabase';
 import { useDatos } from '../../hooks/useDatos';
 import { dinero, dineroUnitario, fecha, tiempoRelativo } from '../../lib/formato';
 import { Encabezado } from '../../components/Layout';
-import Card from '../../components/ui/Card';
+import Meta from '../../components/ui/Meta';
+import { DiferenciaPrecio } from '../../components/ui/PriceDisplay';
 import { BadgeEstadoPostulacion } from '../../components/ui/Badge';
 import EmptyState from '../../components/ui/EmptyState';
 import Aviso from '../../components/ui/Aviso';
@@ -40,56 +41,65 @@ export default function Postulaciones() {
           accionTo="/editor/trabajos"
         />
       ) : (
-        <div className="space-y-2">
-          {lista.map((p) => {
+        <div className="border-y border-line">
+          {lista.map((p, i) => {
             const t = p.trabajos;
             const ganada = p.estado === 'aceptada';
+            const viva = p.estado === 'pendiente';
             return (
-              <Card key={p.id} hover={Boolean(t)} className="p-4">
-                <div className="flex flex-wrap items-start justify-between gap-4">
-                  <div className="min-w-0 flex-1">
-                    <div className="mb-1.5 flex flex-wrap items-center gap-2">
-                      <BadgeEstadoPostulacion estado={p.estado} />
-                      {p.tipo === 'contraoferta' && (
-                        <span className="text-[12px] text-mut">Contraoferta</span>
-                      )}
-                    </div>
-
-                    {t ? (
-                      <Link
-                        to={ganada ? '/editor/mis-trabajos' : `/editor/trabajos/${t.id}`}
-                        className="block truncate text-[14.5px] font-semibold hover:text-cy"
-                      >
-                        {t.titulo}
-                      </Link>
-                    ) : (
-                      <p className="text-[14.5px] font-semibold text-mut">Trabajo no disponible</p>
-                    )}
-
-                    <p className="mt-1 text-[12.5px] text-mut">
-                      Ofertaste {tiempoRelativo(p.creado_en)}
-                      {p.estado === 'pendiente' && ` · expira ${fecha(p.expira_en)}`}
-                    </p>
-
-                    {p.mensaje && (
-                      <p className="mt-2 line-clamp-2 text-[12.5px] leading-relaxed text-mut">{p.mensaje}</p>
-                    )}
+              <article
+                key={p.id}
+                className="fila entra grid grid-cols-[minmax(0,1fr)_auto] gap-x-6 px-3 py-5 sm:px-4"
+                style={{ '--i': i }}
+              >
+                <div className="min-w-0">
+                  <div className="mb-1.5 flex flex-wrap items-center gap-x-3 gap-y-1">
+                    <BadgeEstadoPostulacion estado={p.estado} />
+                    <span className="text-etiqueta text-muted">
+                      {p.tipo === 'contraoferta' ? 'Pusiste tu precio' : 'Aceptaste su precio'}
+                    </span>
                   </div>
 
-                  <div className="shrink-0 text-right">
-                    <p className={`num text-[20px] font-extrabold leading-none tight ${ganada ? 'text-flame' : 'text-paper'}`}>
-                      {dinero(p.precio_total)}
-                    </p>
-                    <p className="num mt-1 text-[12px] text-mut">{dineroUnitario(p.precio_por_clip)} por clip</p>
-                  </div>
+                  {t ? (
+                    <Link
+                      to={ganada ? '/editor/mis-trabajos' : `/editor/trabajos/${t.id}`}
+                      className="block truncate text-cuerpo font-bold decoration-line3 underline-offset-4 hover:underline"
+                    >
+                      {t.titulo}
+                    </Link>
+                  ) : (
+                    <p className="text-cuerpo font-bold text-muted">Trabajo no disponible</p>
+                  )}
+
+                  <Meta className="num mt-1 text-etiqueta text-muted">
+                    <span>Ofertaste {tiempoRelativo(p.creado_en)}</span>
+                    {viva && <span>Vence {fecha(p.expira_en, { corto: true })}</span>}
+                  </Meta>
+
+                  {p.mensaje && (
+                    <p className="mt-2 line-clamp-2 max-w-[60ch] text-etiqueta leading-relaxed text-muted">{p.mensaje}</p>
+                  )}
+
+                  {ganada && (
+                    <Link to="/editor/mis-trabajos" className="mt-3 inline-flex items-center gap-1.5 text-chico font-bold text-flame hover:underline">
+                      Te eligieron. Ir a entregar
+                      <span aria-hidden="true">→</span>
+                    </Link>
+                  )}
                 </div>
 
-                {ganada && (
-                  <p className="mt-3 border-t border-line pt-3 text-[12.5px] text-flame">
-                    Te eligieron. Está en <Link to="/editor/mis-trabajos" className="underline">En curso</Link>.
+                <div className="text-right">
+                  <p className={`cifra text-cifra-s ${ganada ? 'text-flame' : viva ? 'text-paper' : 'text-muted'}`}>
+                    {dinero(p.precio_total)}
                   </p>
-                )}
-              </Card>
+                  <p className="num mt-1 text-micro text-muted">{dineroUnitario(p.precio_por_clip)} por clip</p>
+                  {t && viva && (
+                    <p className="mt-1">
+                      <DiferenciaPrecio oferta={p.precio_total} presupuesto={t.precio_total} quien="el" corto />
+                    </p>
+                  )}
+                </div>
+              </article>
             );
           })}
         </div>

@@ -4,19 +4,19 @@ function Envoltura({ id, etiqueta, ayuda, error, requerido, children }) {
   return (
     <div>
       {etiqueta && (
-        <label htmlFor={id} className="mb-1.5 block text-[13px] font-medium text-paper">
+        <label htmlFor={id} className="mb-1.5 block text-etiqueta font-bold text-paper">
           {etiqueta}
-          {requerido && <span className="ml-1 text-cy" aria-hidden="true">*</span>}
+          {requerido && <span className="ml-1 text-flame" aria-hidden="true">*</span>}
         </label>
       )}
       {children}
       {error ? (
-        <p id={`${id}-error`} role="alert" className="mt-1.5 text-[12.5px] text-rojo">
+        <p id={`${id}-error`} role="alert" className="mt-1.5 max-w-[60ch] text-etiqueta text-rojo">
           {error}
         </p>
       ) : (
         ayuda && (
-          <p id={`${id}-ayuda`} className="mt-1.5 text-[12.5px] text-mut">
+          <p id={`${id}-ayuda`} className="mt-1.5 max-w-[60ch] text-etiqueta text-muted">
             {ayuda}
           </p>
         )
@@ -89,12 +89,12 @@ export function Checkbox({ etiqueta, ayuda, id, className = '', ...props }) {
       <input
         id={inputId}
         type="checkbox"
-        className="mt-0.5 h-[18px] w-[18px] shrink-0 cursor-pointer rounded border-line2 bg-paper/[0.03] accent-cy"
+        className="mt-0.5 h-5 w-5 shrink-0 cursor-pointer rounded-sm border-line2 bg-paper/[0.03] accent-flame"
         {...props}
       />
       <label htmlFor={inputId} className="cursor-pointer select-none">
-        <span className="block text-[14px] text-paper">{etiqueta}</span>
-        {ayuda && <span className="mt-0.5 block text-[12.5px] text-mut">{ayuda}</span>}
+        <span className="block text-chico font-bold text-paper">{etiqueta}</span>
+        {ayuda && <span className="mt-0.5 block text-etiqueta text-muted">{ayuda}</span>}
       </label>
     </div>
   );

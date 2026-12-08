@@ -33,7 +33,7 @@ export default function StarRating({ valor = 0, total, tamano = 14, className = 
     return (
       <span className={`inline-flex items-center gap-1.5 ${className}`}>
         <Estrella tamano={tamano} className="text-muted/35" />
-        <span className="text-[0.8125rem] text-muted">Sin calificaciones</span>
+        <span className="text-etiqueta text-muted">Sin calificaciones</span>
       </span>
     );
   }
@@ -45,8 +45,8 @@ export default function StarRating({ valor = 0, total, tamano = 14, className = 
       aria-label={`${v.toFixed(1)} de 5${total ? `, sobre ${total} calificaciones` : ''}`}
     >
       <Estrella tamano={tamano} className="text-flame" />
-      <span className="num text-[0.8125rem] font-bold text-paper">{v.toFixed(1)}</span>
-      {total > 0 && <span className="num text-[0.75rem] text-muted">({total})</span>}
+      <span className="num text-etiqueta font-bold text-paper">{v.toFixed(1)}</span>
+      {total > 0 && <span className="num text-micro text-muted">({total})</span>}
     </span>
   );
 }
@@ -77,7 +77,7 @@ export function StarPicker({ valor, onChange, tamano = 30 }) {
           onFocus={() => setHover(i)}
           onBlur={() => setHover(0)}
           onClick={() => onChange(i)}
-          className={`transition-transform duration-150 ease-salida hover:scale-110 ${
+          className={`transition-colors duration-150 ease-salida ${
             mostrado >= i ? 'text-flame' : 'text-muted/30'
           }`}
         >
