@@ -47,6 +47,7 @@ const MENUS = {
   admin: [
     { to: '/admin/metricas', etiqueta: 'Métricas', icono: IC.metricas },
     { to: '/admin/editores', etiqueta: 'Editores', icono: IC.perfil },
+    { to: '/admin/emprendedores', etiqueta: 'Emprendedores', icono: IC.perfil, movil: false },
     { to: '/admin/trabajos', etiqueta: 'Trabajos', icono: IC.trabajos },
     { to: '/admin/retiros', etiqueta: 'Retiros', icono: IC.saldo },
   ],

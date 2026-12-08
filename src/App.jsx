@@ -25,6 +25,7 @@ import EditorPerfil from './pages/editor/Perfil';
 
 import AdminMetricas from './pages/admin/Metricas';
 import AdminEditores from './pages/admin/Editores';
+import AdminEmprendedores from './pages/admin/Emprendedores';
 import AdminTrabajos from './pages/admin/Trabajos';
 import AdminRetiros from './pages/admin/Retiros';
 
@@ -167,6 +168,7 @@ export default function App() {
           <Route element={<Privado rolesPermitidos={['admin']} />}>
             <Route path="/admin/metricas" element={<AdminMetricas />} />
             <Route path="/admin/editores" element={<AdminEditores />} />
+            <Route path="/admin/emprendedores" element={<AdminEmprendedores />} />
             <Route path="/admin/trabajos" element={<AdminTrabajos />} />
             <Route path="/admin/retiros" element={<AdminRetiros />} />
           </Route>
