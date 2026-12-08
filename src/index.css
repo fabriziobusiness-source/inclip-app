@@ -282,7 +282,9 @@ a.fila:hover, button.fila:hover, .fila-hover:hover { background-color: var(--ink
   transition: color var(--rapido) var(--salida), background-color var(--rapido) var(--salida);
 }
 .segmento > button:hover, .segmento > a:hover { color: var(--paper); }
-.segmento > [aria-pressed='true'], .segmento > [aria-current='page'] { background: var(--paper); color: var(--ink); }
+/* Con el elemento en el selector, gana al hover (que pinta papel): si no,
+   el texto del activo desaparece bajo el mouse. */
+.segmento > button[aria-pressed='true'], .segmento > a[aria-current='page'] { background: var(--paper); color: var(--ink); }
 @media (pointer: coarse) { .segmento > button, .segmento > a { min-height: 40px; } }
 
 /* ── La línea de referencia ──────────────────────────────────
